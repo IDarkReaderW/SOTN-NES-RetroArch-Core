@@ -1,0 +1,5 @@
+display_name = "Nintendo - NES (FCEUX Mapper 666)"
+corename = "FCEUX Mapper 666"
+supported_extensions = "nes"
+systemname = "Nintendo Entertainment System"
+license = "GPLv2"

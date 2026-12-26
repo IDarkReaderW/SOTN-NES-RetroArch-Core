@@ -1,0 +1,3522 @@
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 86290b69..f4734878 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -507,6 +507,7 @@ set(SRC_CORE
+   	${CMAKE_CURRENT_SOURCE_DIR}/boards/51.cpp
+   	${CMAKE_CURRENT_SOURCE_DIR}/boards/57.cpp
+   	${CMAKE_CURRENT_SOURCE_DIR}/boards/603-5052.cpp
++  	${CMAKE_CURRENT_SOURCE_DIR}/boards/mapper666.cpp
+   	${CMAKE_CURRENT_SOURCE_DIR}/boards/62.cpp
+   	${CMAKE_CURRENT_SOURCE_DIR}/boards/65.cpp
+   	${CMAKE_CURRENT_SOURCE_DIR}/boards/67.cpp
+diff --git a/src/boards/M666AudioV3.h b/src/boards/M666AudioV3.h
+new file mode 100644
+index 00000000..7773313c
+--- /dev/null
++++ b/src/boards/M666AudioV3.h
+@@ -0,0 +1,151 @@
++#pragma once
++#include <stdint.h>
++#include <string.h>
++
++// Cycle-clocked Mapper 666 audio. Fixed-width, pointer-free state for snapshots.
++// Both native emulators use the same integer rates and DAC units as the FPGA.
++struct M666AudioV3 {
++    struct Dpcm {
++        uint32_t bit, start, writePos;
++        uint16_t left, length, wait, period;
++        uint8_t level, gain, page, frac;
++        void stop() { wait = left = 0; level = 32; }
++        void trigger(uint8_t n, uint16_t fine) {
++            start = bit = page * 512u;
++            left = length = n * 128 + 8;
++            level = 32;
++            wait = fine ? fine >> 7 : period;
++            frac = fine & 127;
++        }
++        void tick(const uint8_t* mem, int mask, uint16_t fine=0, bool loop=false) {
++            if (!wait || --wait) return;
++            if (left) {
++                if ((mem[(bit >> 3) & mask] >> (bit & 7)) & 1) {
++                    if (level < 63) ++level;
++                } else if (level) --level;
++                ++bit;
++                if (!--left && loop) { bit = start; left = length; }
++                wait = fine ? (fine + frac) >> 7 : period;
++                if (fine) frac = (frac + fine) & 127;
++            } else if (level != 32) {
++                level += level < 32 ? 1 : -1;
++                wait = 54;
++            }
++        }
++        int output() const { return ((int(level)-32)*gain) >> 2; }
++    };
++    struct Voice {
++        int8_t wave[256];
++        uint16_t phase, step, modPhase, modStep;
++        uint8_t ctrl, ad, sr, depth, wp, env, stage;
++        void off() { phase = modPhase = env = stage = 0; }
++        void put(uint8_t r, uint8_t v) {
++            switch(r) {
++                case 0: step = (step & 0xff00) | v; break;
++                case 1: step = (step & 255) | (v<<8); break;
++                case 2:
++                    if (!(v & 128)) stage=0;
++                    else if ((v&64) || !(ctrl&128) || !stage) { off(); stage=1; }
++                    ctrl=v; break;
++                case 3: ad=v; break;
++                case 4: sr=v; break;
++                case 5: wp=v; break;
++                case 6: wave[wp++]=int8_t(v); break;
++                case 7: depth=v; break;
++                case 8: modStep=(modStep & 0xff00) | v; break;
++                case 9: modStep=(modStep & 255) | (v<<8); break;
++            }
++        }
++        int tick(bool slow) {
++            int sample=(wave[phase>>8] * (ctrl&15) * env) >> 12;
++            int tri=modPhase>>8;
++            if (tri>127) tri=255-tri;
++            phase+=step+(((2*tri-127)*depth)>>3);
++            modPhase+=modStep;
++            if (slow) {
++                int a=(ad>>4)+1,d=(ad&15)+1,s=(sr>>4)*17,r=(sr&15)+1;
++                switch(stage) {
++                    case 1: if (env+a>=255) {env=255;stage=2;} else env+=a; break;
++                    case 2: if (env<=s+d) {env=uint8_t(s);stage=3;} else env-=d; break;
++                    case 3: env=uint8_t(s); break;
++                    default: env=env<=r ? 0 : env-r;
++                }
++            }
++            return sample;
++        }
++    };
++    uint8_t fxData[4096], musicData[16384], drumData[4096];
++    int16_t ring[8192];
++    Dpcm fx,music,drum;
++    Voice wave[2];
++    uint16_t fine, delay, pos;
++    int16_t held;
++    uint8_t enabled, repeat, primed, mix, divider, envDiv, fxActive;
++    void reset() {
++        memset(this,0,sizeof(*this));
++        fx.stop();music.stop();drum.stop();
++        fx.period=music.period=drum.period=428;
++        fx.gain=16;
++    }
++    void quiet() {
++        wave[0].off(); wave[1].off(); drum.stop();
++        divider=envDiv=pos=primed=held=0;
++    }
++    void mute(uint8_t& pcm) {
++        if (fxActive) pcm=128;
++        fxActive=0;fx.stop();music.stop();quiet();
++    }
++    void tick(uint8_t& pcm) {
++        if (fxActive) {
++            fx.tick(fxData,4095);
++            pcm=fx.level*4;
++            if (!fx.wait) fxActive=0;
++        }
++        music.tick(musicData,16383,enabled && fine>=2048 ? fine : 0,enabled && repeat);
++        if (!enabled) return;
++        drum.tick(drumData,4095);
++        if (++divider!=56) return;
++        divider=0;
++        bool slow=(++envDiv & 31)==0;
++        int a=wave[0].tick(slow), b=wave[1].tick(slow);
++        int tap=primed && delay ? ring[pos] : 0;
++        held=int16_t(a+b+((tap*(mix&15))>>4));
++        if (delay) {
++            int val=((wave[0].ctrl&32)?a:0)+((wave[1].ctrl&32)?b:0)+((tap*(mix>>4))>>4);
++            ring[pos]=int16_t(val>2047 ? 2047 : val< -2048 ? -2048 : val);
++            if (++pos>=delay) { pos=0;primed=1; }
++        }
++    }
++    int output() const { return music.output() + (enabled ? held+drum.output() : 0); }
++    void write(uint16_t addr,uint8_t v,bool pcmEn,uint8_t& pcm) {
++        static const uint16_t rate[16]={428,380,340,320,286,254,226,214,190,160,142,128,106,84,72,54};
++        if (addr>=0x41d0 && addr<=0x41df) { wave[(addr>>3)&1].put(addr&7,v);return; }
++        if (addr>=0x41e4 && addr<=0x41e7) { wave[(addr>>1)&1].put(8+(addr&1),v);return; }
++        switch(addr) {
++            case 0x41c0: fx.stop();fxActive=0;pcm=v;break;
++            case 0x41c2: if (!(v&64)) mute(pcm);break;
++            case 0x41c3: fx.stop();fxActive=0;pcm=128;fx.writePos=(v&63)*64;break;
++            case 0x41c4: fxData[fx.writePos++ & 4095]=v;break;
++            case 0x41c5: fx.period=rate[v&15];break;
++            case 0x41c6: fx.page=v&63;break;
++            case 0x41c7: if (pcmEn) { fx.trigger(v,0);pcm=128;fxActive=1; } break;
++            case 0x41c8: music.stop();music.writePos=v*64;enabled=repeat=fine=0;quiet();break;
++            case 0x41c9: musicData[music.writePos++ & 16383]=v;break;
++            case 0x41ca: music.period=rate[v&15];music.gain=v>>4;break;
++            case 0x41cb: music.page=v;break;
++            case 0x41cc: if (pcmEn) music.trigger(v,enabled && fine>=2048 ? fine : 0);break;
++            case 0x41cd: repeat=v&1;break;
++            case 0x41cf: enabled=v&1;if (!enabled) quiet();break;
++            case 0x41e0: delay=v>128 ? 8192 : v*64;pos=primed=0;break;
++            case 0x41e1: mix=v;break;
++            case 0x41e2: fine=(fine&0xff00)|v;break;
++            case 0x41e3: fine=(fine&255)|(v<<8);break;
++            case 0x41e8: drum.stop();drum.writePos=(v&63)*64;break;
++            case 0x41e9: drumData[drum.writePos++ & 4095]=v;break;
++            case 0x41ea: drum.period=rate[v&15];drum.gain=v>>4;break;
++            case 0x41eb: drum.page=v&63;break;
++            case 0x41ec: if (enabled && pcmEn) drum.trigger(v,0);break;
++        }
++    }
++};
++
+diff --git a/src/boards/M666Sequencer.h b/src/boards/M666Sequencer.h
+new file mode 100644
+index 00000000..86dabb53
+--- /dev/null
++++ b/src/boards/M666Sequencer.h
+@@ -0,0 +1,158 @@
++#pragma once
++#include <stdint.h>
++
++// RC666 MSTREAM1 hardware lanes 7, 6, 5. One tick per PLAY, never per
++// audio sample. Decode ahead and deliver writes at the corresponding M2.
++// Pointer-free so a save state can include a half-completed tick.
++struct M666Sequencer {
++    struct Event { uint16_t due, addr; uint8_t value; };
++    static const unsigned Capacity = 1024;
++    Event events[Capacity] = {};
++    uint32_t pos[3] = {}, link[3] = {};
++    uint16_t written = 0, cursor = 0, count = 0, elapsed = 0, duration = 0;
++    uint8_t left[3] = {}, delay[3] = {}, shadow[10] = {};
++    uint8_t fresh = 1, dirty = 0, fault = 0;
++
++    void reset() { *this = M666Sequencer(); }
++    uint8_t status() const { return fault ? 0x40 : duration ? 0x80 : 0; }
++    void cpuWrite(uint16_t a) {
++        if (!fresh && ((a >= 0x41a0 && a <= 0x41a8) || a == 0x4080)) dirty = 1;
++    }
++    static bool audioPort(int a) {
++        return (a >= 0x4040 && a <= 0x408a) || (a >= 0x41a0 && a <= 0x41ec);
++    }
++    template<class Writer> void advance(unsigned cycles, Writer write) {
++        if (!duration) return;
++        elapsed = uint16_t(elapsed + cycles);
++        while (cursor < count && cursor < Capacity && events[cursor].due <= elapsed) {
++            const Event &e = events[cursor++];
++            if (audioPort(e.addr)) write(e.addr, e.value);
++        }
++        if (elapsed >= duration) duration = 0;
++    }
++
++    // upper points at the 3.75 MiB PRG window at offset $400000.
++    void tick(const uint8_t *upper, uint8_t bank) {
++        if (status()) return;
++        if (!upper || (fresh && bank >= 240)) { fault = 1; return; }
++        elapsed = cursor = count = 0;
++        // Match the RC666 reference model with a 20-clock memory response.
++        int t = -1;
++        uint32_t pc = 0;
++        auto get = [&]() {
++            t += 21;
++            if (pc >= 0x3c0000) { fault = 1; return 0; }
++            int b = upper[pc];
++            pc = (pc & 0x3fc000) | ((pc + 1) & 0x3fff);
++            return b;
++        };
++        auto emit = [&](int a, int v) {
++            if (count >= Capacity || !audioPort(a)) { fault = 1; return; }
++            t = ((t + 2) / 28 + 1) * 28 - 1;
++            Event &e = events[count++];
++            e.due = uint16_t((t + 1) / 28);
++            e.addr = uint16_t(a);
++            e.value = uint8_t(v);
++            if ((a >= 0x41a0 && a <= 0x41a8) || a == 0x4080) {
++                int i = a == 0x4080 ? 9 : a - 0x41a0;
++                shadow[i] = uint8_t(v);
++                written |= uint16_t(1 << i);
++            }
++        };
++        if (dirty) {
++            for (int i = 0; i < 10; ++i) {
++                if (written & (1 << i)) emit(i == 9 ? 0x4080 : 0x41a0 + i, shadow[i]);
++                else ++t;
++            }
++            dirty = 0;
++        }
++        static const uint8_t n163[] = {
++            0x78,0x7a,0x7c,0x7f,0x70,0x72,0x74,0x77,
++            0x68,0x6a,0x6c,0x6f,0x60,0x62,0x64,0x67
++        };
++        static const uint8_t shortAddr[] = {
++            0x5f,0x57,0x4f,0x47,0x58, 0,2,4,8,9,10, 0,2,3,4,6,7
++        };
++        for (int lane = 0; lane < 3; ++lane) {
++            if (fresh) {
++                int p = (bank << 14) + 0x15 - lane;
++                pc = upper[p] | ((upper[p+8] & 63) << 8) | (upper[p+16] << 14);
++                t += 63;
++            } else if (delay[lane]) {
++                --delay[lane];
++                t += 2;
++                continue;
++            } else pc = pos[lane];
++            for (;;) {
++                if (fault || t >= 65535) { fault = 1; return; }
++                ++t;
++                int d = get(), c = d & 127;
++                if (d >= 0x40 && d <= 0x7a) {
++                    delay[lane] = uint8_t(d - 0x40);
++                    ++t;
++                    break;
++                }
++                if (d >= 0xc0 || d == 0x7b || d == 0x7c || d == 0x7d || d == 0x7f) {
++                    int target, length;
++                    if (d == 0x7b) {
++                        int id = get();
++                        if (fault) return;
++                        int p = (pc & 0x3fc000) + 0x580 + id;
++                        target = upper[p] | ((upper[p+48] & 63) << 8) | (upper[p+96] << 14);
++                        length = upper[p+144];
++                        t += 85; // next iteration already counts FETCH
++                    } else {
++                        int lo = get();
++                        int hi = get();
++                        int b = d >= 0xe0 || d == 0x7d || d == 0x7f ? get() : int(pc >> 14);
++                        target = lo | ((hi & 63) << 8) | (b << 14);
++                        if (d == 0x7f) { pc = target; ++t; continue; }
++                        length = d >= 0xc0 ? d & 31 : get();
++                        t += 2;
++                    }
++                    link[lane] = pc;
++                    left[lane] = uint8_t(length + 1);
++                    pc = target;
++                    continue;
++                }
++                if (c >= 0x26 && c <= 0x29) {
++                    ++t;
++                    for (int j = 0; j < 3; ++j) {
++                        emit(0x41b0, 0x79 - (c - 0x26) * 8 + j * 2);
++                        emit(0x41b1, 0);
++                    }
++                } else {
++                    int dest, n = 1;
++                    if (c < 8) dest = 0x41a6 - 3 * lane + c;
++                    else if (c == 8 || c == 0x1a || (c >= 0x0a && c <= 0x19) || (c >= 0x2f && c <= 0x33)) {
++                        int i = c == 8 || c == 0x1a ? get() : c < 0x1a ? n163[c-10] : shortAddr[c-0x2f];
++                        emit(0x41b0, c == 0x1a ? i | 128 : i);
++                        dest = 0x41b1;
++                    } else if (c == 9 || c == 0x1b || (c >= 0x1c && c <= 0x25)) {
++                        dest = 0x4040 + (c == 9 || c == 0x1b ? get() : c == 0x1c ? 0x40 : c + 0x25);
++                    } else if (c == 0x2a || (c >= 0x34 && c <= 0x39)) {
++                        emit(0x41b3, c == 0x2a ? get() : shortAddr[c-0x2f]);
++                        dest = 0x41b4;
++                    } else if (c == 0x2b || (c >= 0x3a && c <= 0x3f)) {
++                        dest = 0x41b8 + (c == 0x2b ? get() : shortAddr[c-0x2f]);
++                    } else { fault = 1; return; }
++                    if (c == 0x1b) ++t;
++                    if (c == 0x1a || c == 0x1b) n = get();
++                    do {
++                        emit(dest, get());
++                        if (c == 0x1b && dest != 0x4088) --dest;
++                        ++t;
++                    } while (--n > 0);
++                    --t;
++                }
++                if (d & 128) { ++t; break; }
++            }
++            pos[lane] = left[lane] == 1 ? link[lane] : pc;
++            if (left[lane]) --left[lane];
++            t += 2;
++        }
++        if (fault || t >= 65535) { fault = 1; return; }
++        fresh = 0;
++        duration = uint16_t((t + 29) / 28);
++    }
++};
+diff --git a/src/boards/M666Sprites.h b/src/boards/M666Sprites.h
+new file mode 100644
+index 00000000..daa9e91a
+--- /dev/null
++++ b/src/boards/M666Sprites.h
+@@ -0,0 +1,135 @@
++#pragma once
++#include <stdint.h>
++
++// Mapper 666 sprite unit and bank assist, $4190-$419B. Same behaviour as
++// rtl/m666_sprites.sv and web/js/m666_sprites.js (docs/mapper-666.md).
++// Pointer-free: a save state takes it as it is. The mapper gives it
++//   ram(a)      the console's own RAM, a = $0000-$07FF
++//   read(a)     a byte as the CPU would see it, without side effects
++//   put(a, v)   a byte into FPGA-RAM, a = $0000-$1FFF
++struct M666Sprites {
++    static const uint8_t Signature = 0x53;
++    uint8_t enabled = 0, armed = 0;
++    uint8_t bankVar = 0, mask = 0, shadow = 0;
++    uint8_t block = 0, xHigh = 0, anchor = 0, frame = 0, page = 0;
++    uint8_t cursor = 0, sp = 0;
++    uint8_t ring[16] = {};
++    uint8_t flipLow = 0, flipHigh = 0;
++    uint64_t busyUntil = 0;
++
++    void reset() { *this = M666Sprites(); }
++
++    // Every CPU write to $0000-$1FFF. True: PRG bank register 0's low byte
++    // is now `bank`.
++    bool snoop(uint16_t a, uint8_t v, uint8_t &bank) {
++        if ((a & 0x7ff) != bankVar) return false;
++        if (enabled) {
++            // An armed return is over by now, whoever writes: an
++            // interrupt's far call may come between its two halves.
++            if (armed) sp = (sp - 1) & 15;
++            if ((a & 0x1800) == 0x0800) {
++                ring[sp] = shadow;
++                sp = (sp + 1) & 15;
++            }
++            armed = 0;
++            bank = v | mask;
++        }
++        shadow = v;
++        return enabled != 0;
++    }
++
++    static bool owns(uint16_t a) { return a >= 0x4190 && a <= 0x419b; }
++
++    // peek: a debugger's read arms nothing
++    uint8_t readReg(uint16_t a, uint64_t now, bool peek = false) {
++        switch (a) {
++            case 0x4190: return Signature;
++            case 0x4191: return shadow;
++            case 0x4192: if (!peek) armed = 1; return ring[(sp - 1) & 15];
++            case 0x419a: return now < busyUntil ? 0x80 : 0;
++            case 0x419b: return cursor;
++            default: return 0xff;
++        }
++    }
++
++    template<class Ram, class Read, class Put>
++    void write(uint16_t a, uint8_t v, uint64_t now, Ram ram, Read read, Put put) {
++        switch (a) {
++            case 0x4190: enabled = v & 1; armed = 0; break;
++            case 0x4191: bankVar = v; break;
++            case 0x4192: mask = v; break;
++            case 0x4193: block = v; break;
++            case 0x4194: xHigh = v; break;
++            case 0x4195: anchor = v; break;
++            case 0x4196: flipLow = v; break;
++            case 0x4197: flipHigh = v; break;
++            case 0x4198: frame = v; break;
++            case 0x4199: page = v & 0x1f; break;
++            case 0x419a: case 0x419b: {
++                cursor = v & 0xfc;
++                int n = a & 1 ? drawAnchored(ram, read, put) : drawBox(ram, read, put);
++                // (measured on the board's simulation, sim/tb_rc666_top.sv +SPR_TIME)
++                busyUntil = now + 2 + 2 * n;
++                break;
++            }
++        }
++    }
++
++private:
++    template<class Put> void store(Put put, uint8_t y, uint8_t tile, uint8_t attr, uint8_t x) {
++        uint16_t at = uint16_t(page << 8 | cursor);
++        put(at, y); put(uint16_t(at | 1), tile); put(uint16_t(at | 2), attr); put(uint16_t(at | 3), x);
++    }
++
++    // An unsigned box offset from a 16-bit x and an 8-bit y
++    template<class Ram, class Read, class Put> int drawBox(Ram ram, Read read, Put put) {
++        auto zp = [&](int i) { return uint8_t(ram(uint8_t(block + i))); };
++        uint16_t x = uint16_t(zp(0) | ram(xHigh) << 8);
++        uint8_t y = zp(1), flip = zp(2), width = uint8_t(zp(3) - 8);
++        uint8_t pattern = zp(4), tile0 = zp(5), prio = zp(6), pal = zp(7);
++        uint16_t p = uint16_t(zp(8) | zp(9) << 8);
++        int n = read(p++);
++        for (int i = 0; i < n; i++, p = uint16_t(p + 4)) {
++            int dx = read(uint16_t(p + 3));
++            uint16_t sx = uint16_t(x + (flip & 1 ? width - dx : dx));
++            uint8_t sy = uint8_t((read(p) ^ (flip & 0x40 ? 0x10 : 0)) + y - 1);
++            if (sx > 255 || sy < 31) continue;
++            uint8_t attr = uint8_t(read(uint16_t(p + 2)) ^ (flip & 1 ? 0x40 : 0) ^ (flip & 0x80));
++            if (pal) attr = uint8_t((attr & 0xfc) | pal);
++            store(put, sy, uint8_t(((read(uint16_t(p + 1)) + tile0) & 0xfe) | pattern), attr | prio, uint8_t(sx));
++            cursor = uint8_t(cursor + 4);
++            if (!cursor) return i + 1;
++        }
++        return n;
++    }
++
++    // Signed offsets from a 16-bit anchor. Odd frames walk an unlayered
++    // metasprite (count bit 7 clear) from its last sprite.
++    template<class Ram, class Read, class Put> int drawAnchored(Ram ram, Read read, Put put) {
++        auto zp = [&](int i) { return uint8_t(ram(uint8_t(block + i))); };
++        auto an = [&](int i) { return uint8_t(ram(uint8_t(anchor + i))); };
++        uint16_t x = uint16_t(an(0) | an(1) << 8), y = uint16_t(an(2) | an(3) << 8);
++        bool third = (an(7) & 0x80) != 0;
++        uint8_t pattern = zp(4), tile0 = zp(5), prio = zp(6);
++        uint16_t f = uint16_t(flipLow | flipHigh << 8);
++        uint8_t flip = read(f), flash = read(uint16_t(f + 1));
++        uint16_t p0 = uint16_t(zp(8) | zp(9) << 8);
++        uint8_t count = read(p0);
++        int n = count & 0x7f;
++        bool back = !(count & 0x80) && (ram(frame) & 1);
++        for (int i = 0; i < n; i++) {
++            uint16_t p = uint16_t(p0 + 1 + 4 * (back ? n - 1 - i : i));
++            uint16_t sy = uint16_t(y + int8_t(read(p)));
++            uint8_t dx = read(uint16_t(p + 3));
++            uint16_t sx = uint16_t(x + int8_t(flip & 0x40 ? 0xf8 - dx : dx));
++            if (sy < 31 || sy > 231 || sx > 255) continue;
++            uint8_t attr = uint8_t(read(uint16_t(p + 2)) ^ flip);
++            if (third && (attr & 2)) attr |= 1;
++            if (flash) attr = uint8_t((attr & 0xfc) | 2);
++            store(put, uint8_t(sy - 1), uint8_t(((read(uint16_t(p + 1)) + tile0) & 0xfe) | pattern), attr | prio, uint8_t(sx));
++            if (cursor == 252) return i + 1;    // full: parked on the last entry
++            cursor = uint8_t(cursor + 4);
++        }
++        return n;
++    }
++};
+diff --git a/src/boards/M666Voice12.h b/src/boards/M666Voice12.h
+new file mode 100644
+index 00000000..843a2bfd
+--- /dev/null
++++ b/src/boards/M666Voice12.h
+@@ -0,0 +1,88 @@
++#pragma once
++#include <stdint.h>
++#include <stddef.h>
++#include <string.h>
++
++// The RC666 flash image keeps its iNES header. The Voice12 pack starts at
++// max(16 MiB, 16 + PRG + CHR); directory addresses are 24-bit flash offsets
++// relative to the upper 16 MiB window (dirBase = (packOffset + 0x200000) & 0xFFFFFF).
++// RC12IMA1 = single EN bank (2 KB dir); RC12IMA2 = dual EN/JP banks (4 KB dir, $41FD[0]).
++struct M666Voice12 {
++    enum { PackOffset = 0x1000000, Base = 0x200000, Limit = 0xe00000 };
++    const uint8_t* data = nullptr;
++    uint32_t length = 0;
++    uint32_t dirBase = Base;
++    bool dualBank = false;
++    uint8_t bank = 0;
++    struct Playback {
++        uint32_t pos, end, phase;
++        int32_t level, index;
++    } state = {};
++
++    void reset() { state = {}; }
++    void setBank(uint8_t v) { bank = v & 1; }
++    uint8_t bankStatus() const {
++        return !data ? 0xff : (uint8_t)((bank & 1) | (dualBank ? 0x80 : 0x00));
++    }
++    void attach(const uint8_t* bytes, size_t count, uint32_t base = Base) {
++        reset();
++        bank = 0;
++        dirBase = base & 0xffffffu;
++        dualBank = false;
++        data = nullptr;
++        length = 0;
++        if(!bytes || count < 2048) return;
++        bool v1 = !memcmp(bytes, "RC12IMA1", 8);
++        bool v2 = !memcmp(bytes, "RC12IMA2", 8);
++        if(!v1 && !v2) return;
++        data = bytes;
++        length = count > Limit ? (uint32_t)Limit : (uint32_t)count;
++        dualBank = v2 && length >= 4096 && !memcmp(bytes + 2048, "RC12IMA2", 8);
++    }
++    uint8_t status() const {
++        return !data ? 0xff : (state.pos < state.end ? 0xd5 : 0xd4);
++    }
++    static uint32_t le24(const uint8_t* p) {
++        return p[0] | (p[1] << 8) | (p[2] << 16);
++    }
++    void play(uint8_t id) {
++        reset();
++        if(!data || !id) return;
++        uint32_t b = dualBank ? (bank & 1u) : 0u;
++        uint32_t dirOff = b * 2048u + (uint32_t)id * 8u;
++        if(dirOff + 8u > length || data[dirOff + 6] != 0x66 || data[dirOff + 7] != 0x12) {
++            if(b == 0u) return;
++            dirOff = (uint32_t)id * 8u;
++            if(dirOff + 8u > length || data[dirOff + 6] != 0x66 || data[dirOff + 7] != 0x12) return;
++        }
++        const uint8_t* entry = data + dirOff;
++        uint32_t minOff = dualBank ? 4096u : 2048u;
++        uint32_t offset = (le24(entry) - dirBase) & 0xffffffu, size = le24(entry + 3);
++        if(offset < minOff || offset >= length || !size || size > length - offset) return;
++        state.pos = offset * 2;
++        state.end = (offset + size) * 2;
++    }
++    void tick(uint32_t cpuHz) {
++        if(!state.end && !state.level) return;
++        if(!data || state.end > length * 2 || (uint32_t)state.index > 88 ||
++           state.level < -32768 || state.level > 32767) { reset(); return; }
++        state.phase += 12000;
++        if(state.phase < cpuHz) return;
++        state.phase -= cpuHz;
++        if(state.pos >= state.end) { reset(); return; }
++
++        static const int16_t steps[89] = {7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767};
++        uint32_t n = state.pos++;
++        int b = data[n >> 1];
++        int c = (n & 1) ? (b & 15) : (b >> 4);
++        int s = steps[state.index];
++        int d = (s >> 3) + ((c & 1) ? s >> 2 : 0) +
++                ((c & 2) ? s >> 1 : 0) + ((c & 4) ? s : 0);
++        state.level += (c & 8) ? -d : d;
++        if(state.level < -32768) state.level = -32768;
++        if(state.level > 32767) state.level = 32767;
++        state.index += (c & 4) ? 2 + 2 * (c & 3) : -1;
++        if(state.index < 0) state.index = 0;
++        if(state.index > 88) state.index = 88;
++    }
++};
+diff --git a/src/boards/mapper666.cpp b/src/boards/mapper666.cpp
+new file mode 100644
+index 00000000..86169150
+--- /dev/null
++++ b/src/boards/mapper666.cpp
+@@ -0,0 +1,2168 @@
++/* FCE Ultra - NES/Famicom Emulator
++ *
++ * NES 2.0 Mapper 666 — RC666 (Castlevania: Symphony of the Night NES Custom Mapper)
++ *
++ * Features:
++ *   - Lean Rainbow banking (PRG modes 0-4, CHR modes 0-4, up to 16 MiB, non-power-of-2 modulo safe)
++ *   - 8 KiB dual-port FPGA-RAM ($4800-$4FFF fixed, $5000-$5FFF banked, ExRAM 8x8 Attr + BG-Ext)
++ *   - Window Split HUD ($4120[4], $412E-$412F, $4170-$4175, normal & inverted Y wrap)
++ *   - Hardware BG Vertical Flip & Horizontal Flip ($4121/$4122) with upright HUD protection
++ *   - Scanline IRQ ($4150-$4154, $4160=$66, $4161, $FFFA-$FFFB ack) + CPU Cycle Parity ($4157)
++ *   - Simultaneous Quad Expansion Audio: VRC6 + FDS Wavetable/FM + KYLXBN-Fixed 8-ch N163 + VRC7 (YM2413 OPLL)
++ */
++
++#include "mapinc.h"
++#include "../ines.h"
++#include "M666AudioV3.h"
++#include "M666Voice12.h"
++#include "M666Sequencer.h"
++#include "M666Sprites.h"
++#include "emu2413.h"
++
++extern int newppu;
++
++static const uint8 m666_bitrev[256] = {
++	0x00,0x80,0x40,0xC0,0x20,0xA0,0x60,0xE0,0x10,0x90,0x50,0xD0,0x30,0xB0,0x70,0xF0,
++	0x08,0x88,0x48,0xC8,0x28,0xA8,0x68,0xE8,0x18,0x98,0x58,0xD8,0x38,0xB8,0x78,0xF8,
++	0x04,0x84,0x44,0xC4,0x24,0xA4,0x64,0xE4,0x14,0x94,0x54,0xD4,0x34,0xB4,0x74,0xF4,
++	0x0C,0x8C,0x4C,0xCC,0x2C,0xAC,0x6C,0xEC,0x1C,0x9C,0x5C,0xDC,0x3C,0xBC,0x7C,0xFC,
++	0x02,0x82,0x42,0xC2,0x22,0xA2,0x62,0xE2,0x12,0x92,0x52,0xD2,0x32,0xB2,0x72,0xF2,
++	0x0A,0x8A,0x4A,0xCA,0x2A,0xAA,0x6A,0xEA,0x1A,0x9A,0x5A,0xDA,0x3A,0xBA,0x7A,0xFA,
++	0x06,0x86,0x46,0xC6,0x26,0xA6,0x66,0xE6,0x16,0x96,0x56,0xD6,0x36,0xB6,0x76,0xF6,
++	0x0E,0x8E,0x4E,0xCE,0x2E,0xAE,0x6E,0xEE,0x1E,0x9E,0x5E,0xDE,0x3E,0xBE,0x7E,0xFE,
++	0x01,0x81,0x41,0xC1,0x21,0xA1,0x61,0xE1,0x11,0x91,0x51,0xD1,0x31,0xB1,0x71,0xF1,
++	0x09,0x89,0x49,0xC9,0x29,0xA9,0x69,0xE9,0x19,0x99,0x59,0xD9,0x39,0xB9,0x79,0xF9,
++	0x05,0x85,0x45,0xC5,0x25,0xA5,0x65,0xE5,0x15,0x95,0x55,0xD5,0x35,0xB5,0x75,0xF5,
++	0x0D,0x8D,0x4D,0xCD,0x2D,0xAD,0x6D,0xED,0x1D,0x9D,0x5D,0xDD,0x3D,0xBD,0x7D,0xFD,
++	0x03,0x83,0x43,0xC3,0x23,0xA3,0x63,0xE3,0x13,0x93,0x53,0xD3,0x33,0xB3,0x73,0xF3,
++	0x0B,0x8B,0x4B,0xCB,0x2B,0xAB,0x6B,0xEB,0x1B,0x9B,0x5B,0xDB,0x3B,0xBB,0x7B,0xFB,
++	0x07,0x87,0x47,0xC7,0x27,0xA7,0x67,0xE7,0x17,0x97,0x57,0xD7,0x37,0xB7,0x77,0xF7,
++	0x0F,0x8F,0x4F,0xCF,0x2F,0xAF,0x6F,0xEF,0x1F,0x9F,0x5F,0xDF,0x3F,0xBF,0x7F,0xFF
++};
++
++// ============================================================================
++// Mapper 666 Hardware State
++// ============================================================================
++static uint8 *m666_wram = NULL;
++static uint32 m666_wram_size = 0;
++static uint8 *m666_fpga = NULL;
++static uint8 *m666_chrram = NULL;
++static uint32 m666_chrram_size = 0;
++static uint8 m666_default_mirror = 0;
++
++static uint8 prg_mode = 0;
++static uint8 prg_hi[8];
++static uint8 prg_lo[8];
++static uint8 ram_hi[2];
++static uint8 ram_lo[2];
++static uint8 fpga_bank = 0;
++
++static uint8 chr_mode = 0;
++static uint8 chr_hi[16];
++static uint8 chr_lo[16];
++
++static uint8 bg_ext_reg = 0;     // $4121: [7]=gV, [6]=gH, [5]=extFlipEn, [4:0]=upper
++static uint8 bg_flip_ctrl = 0;   // $4122: [7]=extVOnly, [6]=splitFlipEn, [5:0]=extra
++static uint8 chr_px_ctrl = 0;    // $4176: [7]=en, [6]=splitEn, [5:4]=bgExt, [3:2]=sprOv, [1:0]=bgOv
++static uint8 chr_px_lo = 0;      // $4177: per-1K slot modes 0..3 ($0000-$0FFF)
++static uint8 chr_px_hi = 0;      // $4178: per-1K slot modes 4..7 ($1000-$1FFF)
++static uint8 fill_tile = 0;      // $4124
++static uint8 fill_attr = 0;      // $4125
++
++// v2: FPGA-RAM Auto-Inc (+1/+32) & Fast Block Fill ($4110-$4114)
++static uint16 fpga_ai_addr = 0;
++static uint8  fpga_ai_en = 0;
++static uint8  fpga_ai_stride = 0;
++static uint8  fpga_fill_val = 0;
++
++// v2: MMC2 (Punch-Out!!) Auto-CHR Latch ($4123, $4138-$413B, $4148-$414B)
++static uint8  mmc2_ctrl = 0;
++static uint8  mmc2_lat0 = 0;
++static uint8  mmc2_lat1 = 0;
++static uint8  mmc2_hi[4];
++static uint8  mmc2_lo[4];
++
++// v2: Atomic $E000 Bank Commit ($4158/$4159)
++static uint8  prg8e_hi_stage = 0;
++
++// v2: Hardware Math & OAM/Clip Coprocessor ($4164-$416F)
++static uint8  mul_a = 0, mul_b = 0, mul_signed = 0;
++static uint16 mac_acc = 0;
++static uint16 div_num = 0, div_q = 0;
++static uint8  div_den = 1, div_rem = 0;
++static uint8  bitrev_in = 0;
++static uint16 lfsr_reg = 0xACE1;
++static uint16 cam_pos = 0, obj_pos = 0;
++
++static INLINE uint16 M666_MulProd(void) {
++	int32 a = mul_signed ? (int8)mul_a : (int32)mul_a;
++	int32 b = mul_signed ? (int8)mul_b : (int32)mul_b;
++	return (uint16)(a * b);
++}
++
++static uint8 nt_bank[4];
++static uint8 nt_ctrl[4];
++
++static uint8 split_bank = 0;
++static uint8 split_ctrl = 0x80;
++static uint8 split_x0 = 0, split_x1 = 31;
++static uint8 split_y0 = 0, split_y1 = 0;
++static uint8 split_sx = 0, split_sy = 0;
++
++static uint8 sl_latch = 0;
++static uint8 sl_offset = 0x87;
++static uint8 sl_irq_en = 0;
++static uint8 sl_irq_pending = 0;
++static uint64 sl_irq_cycle = 0;
++static uint64 parity_origin = 0;
++
++// ============================================================================
++// Triple Expansion Audio State: VRC6 + FDS + VRC7 (YM2413 OPLL)
++// ============================================================================
++
++// --- VRC6 ---
++static uint8 vrc6_p1[3], vrc6_p2[3], vrc6_saw[3];
++static uint8 vrc6_ctrl = 0x00;
++static uint8 vrc6_vol = 0x0F;
++static int32 vrc6_cvbc[3];
++static int32 vrc6_vcount[3];
++static int32 vrc6_dcount[2];
++static uint8 vrc6_saw_step = 0;
++static int32 vrc6_saw_acc = 0;
++static int32 vrc6_saw_lq_acc = 0;
++static uint32 vrc6_saw_lq_duff = 0;
++
++// --- FDS ---
++typedef struct {
++	int64 cycles;
++	int64 count;
++	int64 envcount;
++	uint32 bcount;
++	uint8 cwave[64];
++	int8 mwave[32];
++	uint8 amplitude[2];
++	uint8 spsg[0x0B];
++	uint32 cwave_freq;
++	uint32 cwave_pos;
++	uint32 mod_freq;
++	uint32 mod_pos;
++	uint8 mod_disabled;
++	int32 sweep_bias;
++	int32 mod_out;
++	int32 sample_cache_out;
++	int32 env_cnt[2];
++} M666FDS;
++
++static M666FDS m666_fds;
++static int32 fds_fbc = 0;
++static uint8 fds_en = 1;
++static uint8 fds_vol = 0x0F;
++
++static const int m666_fds_bias_tab[8] = { 0, 1, 2, 4, 0, -4, -2, -1 };
++
++// --- VRC7 (YM2413 OPLL) ---
++static OPLL *m666_opll = NULL;
++static OPLL **m666_opll_saveptr = &m666_opll;
++static uint8 vrc7_reg = 0;
++static uint8 vrc7_en = 1;
++static uint8 vrc7_vol = 0x0F;
++static int32 vrc7_dwave = 0;
++
++// --- KYLXBN-Fixed Namco N163 (8-ch + 1KB ExtWave: $41B0/$F800, $41B1, $41B2, $41B6) ---
++static const uint16 m666_n163_rcp14[8] = { 16384, 8192, 5461, 4096, 3277, 2731, 2341, 2048 };
++static uint8  n163_ram[1024];
++static uint16 n163_subphase[8];
++static uint8  n163_ch_wpage[8];
++static uint8  n163_addr = 0;
++static uint8  n163_autoinc = 0;
++static uint8  n163_en = 1;
++static uint8  n163_classic = 0;
++static uint8  n163_ext_wave = 0;
++static uint8  n163_vol = 0x0F;
++static uint8  n163_cpu_ext_mode = 0;
++static uint8  n163_wpage_ch_sel = 0;
++static uint8  n163_cpu_ext_page = 0;
++static uint8  n163_m2div = 0;
++static uint8  n163_classic_ch = 7;
++static int32  n163_last_out = 0; // Signed -3600..+3600 (matches snd_n163_666.sv!)
++static int32  n163_cvbc = 0;
++static int64  n163_lq_acc = 0;
++static int64  n163_lq_step = 0;
++
++// --- Sunsoft 5B (Full YM2149F w/ Envelope & Noise: $41B3/$C000, $41B4/$E000, $41B5) ---
++static const uint8 m666_5b_dac[32] = {
++	0, 1, 1, 2, 2, 3, 3, 4, 5, 6, 7, 8, 10, 12, 14, 17,
++	20, 24, 28, 34, 40, 48, 57, 68, 80, 96, 114, 135, 161, 191, 227, 255
++};
++static uint8  s5b_regs[16];
++static uint8  s5b_sel = 0;
++static uint8  s5b_en = 1;
++static uint8  s5b_vol = 0x0F;
++static uint8  s5b_m2div = 0;
++static uint16 s5b_tcnt[3];
++static uint8  s5b_tout[3];
++static uint8  s5b_ncnt = 0;
++static uint32 s5b_nlfsr = 0x1FFFF;
++static uint8  s5b_nout = 1;
++static uint16 s5b_ecnt = 0;
++static uint8  s5b_estep = 0;
++static uint8  s5b_ehold = 0;
++static uint8  s5b_eatt = 0;
++static uint8  s5b_eshape = 0;
++static int32  s5b_last_out = 0;
++static int32  s5b_cvbc = 0;
++static int64  s5b_lq_acc = 0;
++
++// --- MMC5 Audio (2x 2A03 Pulses + 8-bit Raw PCM DAC: $41B8-$41C2) ---
++static const uint8 m666_mmc5_duty[4] = { 0x40, 0x60, 0x78, 0x9F };
++static const uint8 m666_mmc5_len[32] = {
++	10, 254, 20, 2, 40, 4, 80, 6, 160, 8, 60, 10, 14, 12, 26, 14,
++	12, 16, 24, 18, 48, 20, 96, 22, 192, 24, 72, 26, 16, 28, 32, 30
++};
++typedef struct {
++	uint8  en, duty, halt, cvol, vparam, step, len, estart, ediv, edecay;
++	uint16 period, timer;
++} M666Mmc5Pulse;
++static M666Mmc5Pulse mmc5_p[2];
++static M666AudioV3 m666v3;
++static M666Voice12 speech12;
++static M666Sequencer seq666;
++static M666Sprites spr666;
++static bool seqWriting = false;
++// WaveHi packs the two APU lookup indices above its unsigned low word.
++// Mixing negative PCM there would borrow into the indices. Keep signed
++// expansion samples separate until both APU lookups have completed.
++static int32 mapperWaveHi[40000];
++static void MixSignedHi(int32* out, int offset, int count) {
++    for(int i = offset; i < offset + count; ++i) {
++        out[i] += mapperWaveHi[i];
++        mapperWaveHi[i] = 0;
++    }
++}
++static uint64 speechClock;
++static uint32 SpeechHz() { return PAL ? 1662607 : 1789773; }
++
++// Turbo can skip the audio callback entirely. Advance only the missing
++// portion, so polling $41FE still terminates when the mixer is silent.
++static void SpeechCatchUp(uint64 now) {
++    if(!speech12.state.end || speechClock >= now) return;
++    uint64 ticks = now - speechClock;
++    speechClock = now;
++    uint32 hz = SpeechHz();
++    if(ticks > (uint64)hz * (speech12.state.end / 12000 + 2)) {
++        speech12.reset();
++        return;
++    }
++    while(ticks && speech12.state.end) {
++        uint32 next = speech12.state.phase >= hz ? 1 :
++            (hz - speech12.state.phase + 11999) / 12000;
++        if(ticks < next) {
++            speech12.state.phase += (uint32)ticks * 12000;
++            break;
++        }
++        speech12.state.phase += (next - 1) * 12000;
++        speech12.tick(hz);
++        ticks -= next;
++    }
++}
++static uint8  mmc5_pcm = 0x80;
++static uint8  mmc5_en = 1;
++static uint8  mmc5_pcm_en = 0;
++static uint8  mmc5_vol = 0x0F;
++static uint8  mmc5_m2par = 0;
++static uint16 mmc5_fcnt = 0;
++static int32  mmc5_last_out = 0;
++static int32  mmc5_cvbc = 0;
++static int64  mmc5_lq_acc = 0;
++
++static SFORMAT M666_StateRegs[] = {
++	{ &seq666, sizeof(seq666), "MSEQ" },
++	{ &spr666, sizeof(spr666), "MSPR" },
++	{ &prg_mode, 1, "PRGM" },
++	{ prg_hi, 8, "PRGH" },
++	{ prg_lo, 8, "PRGL" },
++	{ ram_hi, 2, "RAMH" },
++	{ ram_lo, 2, "RAML" },
++	{ &fpga_bank, 1, "FPGB" },
++	{ &chr_mode, 1, "CHRM" },
++	{ chr_hi, 16, "CHRH" },
++	{ chr_lo, 16, "CHRL" },
++	{ &bg_ext_reg, 1, "BGEX" },
++	{ &bg_flip_ctrl, 1, "BGFL" },
++	{ &fill_tile, 1, "FLTI" },
++	{ &fill_attr, 1, "FLAT" },
++	{ nt_bank, 4, "NTBK" },
++	{ nt_ctrl, 4, "NTCT" },
++	{ &split_bank, 1, "SPBK" },
++	{ &split_ctrl, 1, "SPCT" },
++	{ &split_x0, 1, "SPX0" },
++	{ &split_x1, 1, "SPX1" },
++	{ &split_y0, 1, "SPY0" },
++	{ &split_y1, 1, "SPY1" },
++	{ &split_sx, 1, "SPSX" },
++	{ &split_sy, 1, "SPSY" },
++	{ &sl_latch, 1, "SLLA" },
++	{ &sl_offset, 1, "SLOF" },
++	{ &sl_irq_en, 1, "SLEN" },
++	{ &sl_irq_pending, 1, "SLPD" },
++	{ vrc6_p1, 3, "V6P1" },
++	{ vrc6_p2, 3, "V6P2" },
++	{ vrc6_saw, 3, "V6SW" },
++	{ &vrc6_ctrl, 1, "V6CT" },
++	{ &vrc6_vol, 1, "V6VL" },
++	{ &fds_en, 1, "FDSE" },
++	{ &fds_vol, 1, "FDSV" },
++	{ m666_fds.cwave, 64, "FDWV" },
++	{ m666_fds.mwave, 32, "FDMW" },
++	{ m666_fds.amplitude, 2, "FDAM" },
++	{ m666_fds.spsg, 0x0B, "FDSG" },
++	{ &m666_fds.cwave_freq, 4 | FCEUSTATE_RLSB, "FDCF" },
++	{ &m666_fds.cwave_pos, 4 | FCEUSTATE_RLSB, "FDCP" },
++	{ &m666_fds.mod_freq, 4 | FCEUSTATE_RLSB, "FDMF" },
++	{ &m666_fds.mod_pos, 4 | FCEUSTATE_RLSB, "FDMP" },
++	{ &m666_fds.mod_disabled, 1, "FDMD" },
++	{ &m666_fds.sweep_bias, 4 | FCEUSTATE_RLSB, "FDSB" },
++	{ &m666_fds.mod_out, 4 | FCEUSTATE_RLSB, "FDMO" },
++	{ &m666_fds.sample_cache_out, 4 | FCEUSTATE_RLSB, "FDSC" },
++	{ &vrc7_reg, 1, "V7RG" },
++	{ &vrc7_en, 1, "V7EN" },
++	{ &vrc7_vol, 1, "V7VL" },
++	{ (void**)m666_opll_saveptr, sizeof(*m666_opll) | FCEUSTATE_INDIRECT, "V7OP" },
++	{ n163_ram, 1024, "N6RM" },
++	{ n163_subphase, 16, "N6SP" },
++	{ n163_ch_wpage, 8, "N6WP" },
++	{ &n163_addr, 1, "N6AD" },
++	{ &n163_autoinc, 1, "N6AI" },
++	{ &n163_en, 1, "N6EN" },
++	{ &n163_classic, 1, "N6CL" },
++	{ &n163_ext_wave, 1, "N6EW" },
++	{ &n163_vol, 1, "N6VL" },
++	{ &n163_cpu_ext_mode, 1, "N6EM" },
++	{ &n163_wpage_ch_sel, 1, "N6CS" },
++	{ &n163_cpu_ext_page, 1, "N6EP" },
++	{ &n163_m2div, 1, "N6DV" },
++	{ &n163_classic_ch, 1, "N6CC" },
++	{ &n163_last_out, 4 | FCEUSTATE_RLSB, "N6LO" },
++	{ s5b_regs, 16, "5BRG" },
++	{ &s5b_sel, 1, "5BSL" }, { &s5b_en, 1, "5BEN" }, { &s5b_vol, 1, "5BVL" },
++	{ &m666v3, sizeof(m666v3), "M6V3" },
++	{ &speech12.state, sizeof(speech12.state), "M612" },
++	{ &speech12.bank, 1, "M6BK" },
++	{ &speechClock, sizeof(speechClock), "M6CK" },
++	{ &mmc5_pcm, 1, "M5PC" }, { &mmc5_en, 1, "M5EN" }, { &mmc5_pcm_en, 1, "M5PE" }, { &mmc5_vol, 1, "M5VL" },
++	{ &fpga_ai_addr, 2 | FCEUSTATE_RLSB, "FAIA" }, { &fpga_ai_en, 1, "FAIE" }, { &fpga_ai_stride, 1, "FAIS" }, { &fpga_fill_val, 1, "FAIV" },
++	{ &mmc2_ctrl, 1, "M2CT" }, { &mmc2_lat0, 1, "M2L0" }, { &mmc2_lat1, 1, "M2L1" }, { mmc2_hi, 4, "M2HI" }, { mmc2_lo, 4, "M2LO" },
++	{ &prg8e_hi_stage, 1, "P8ST" },
++	{ &mul_a, 1, "ML_A" }, { &mul_b, 1, "ML_B" }, { &mul_signed, 1, "ML_S" }, { &mac_acc, 2 | FCEUSTATE_RLSB, "MACA" },
++	{ &div_num, 2 | FCEUSTATE_RLSB, "DV_N" }, { &div_q, 2 | FCEUSTATE_RLSB, "DV_Q" }, { &div_den, 1, "DV_D" }, { &div_rem, 1, "DV_R" },
++	{ &bitrev_in, 1, "BREV" }, { &lfsr_reg, 2 | FCEUSTATE_RLSB, "LFSR" },
++	{ &cam_pos, 2 | FCEUSTATE_RLSB, "CAMP" }, { &obj_pos, 2 | FCEUSTATE_RLSB, "OBJP" },
++	{ &chr_px_ctrl, 1, "PXCT" }, { &chr_px_lo, 1, "PXLO" }, { &chr_px_hi, 1, "PXHI" },
++	{ 0 }
++};
++
++// ============================================================================
++// Non-Power-of-2 Safe ROM / CHR Mapping Helpers
++// ============================================================================
++static INLINE uint32 GetActualPrgBytes(void) {
++	return iNESPRGBytes ? iNESPRGBytes : PRGsize[0];
++}
++
++static INLINE uint32 GetActualChrBytes(void) {
++	if (iNESCHRBytes) return iNESCHRBytes;
++	return CHRsize[0];
++}
++
++static void MapPrgWindow(uint32 addr, uint32 size, uint8 hi, uint8 lo, int isLow) {
++	uint8 cs = (hi >> 6) & 3;
++	uint32 bank = ((uint32)(hi & 0x3F) << 8) | lo;
++
++	if (cs == 2) {
++		uint32 rsize = m666_wram_size ? m666_wram_size : 8192;
++		uint32 nb = rsize / size;
++		uint32 b = nb ? (bank % nb) : 0;
++		if (size == 0x8000) setprg32r(0x10, addr, b);
++		else if (size == 0x4000) setprg16r(0x10, addr, b);
++		else if (size == 0x2000) setprg8r(0x10, addr, b);
++		else setprg4r(0x10, addr, b);
++		return;
++	}
++	if (cs == 3) {
++		uint32 nb = 8192 / size;
++		uint32 b = nb ? (bank % nb) : 0;
++		if (size == 0x8000) setprg32r(0x11, addr, b);
++		else if (size == 0x4000) setprg16r(0x11, addr, b);
++		else if (size == 0x2000) setprg8r(0x11, addr, b);
++		else setprg4r(0x11, addr, b);
++		return;
++	}
++
++	// PRG-ROM: map in 4 KiB slices modulo actual (possibly non-power-of-2) PRG size
++	uint32 total = GetActualPrgBytes();
++	if (!total) return;
++	uint64 baseOff = (uint64)bank * (uint64)size;
++	for (uint32 off = 0; off < size; off += 0x1000) {
++		uint32 wrapped = (uint32)((baseOff + off) % total);
++		setprg4r(0, addr + off, wrapped >> 12);
++	}
++	(void)isLow;
++}
++
++static void SyncPRG(void) {
++	switch (prg_mode & 7) {
++		case 0:
++			MapPrgWindow(0x8000, 0x8000, prg_hi[0], prg_lo[0], 0);
++			break;
++		case 1:
++			MapPrgWindow(0x8000, 0x4000, prg_hi[0], prg_lo[0], 0);
++			MapPrgWindow(0xC000, 0x4000, prg_hi[4], prg_lo[4], 0);
++			break;
++		case 2:
++			MapPrgWindow(0x8000, 0x4000, prg_hi[0], prg_lo[0], 0);
++			MapPrgWindow(0xC000, 0x2000, prg_hi[4], prg_lo[4], 0);
++			MapPrgWindow(0xE000, 0x2000, prg_hi[6], prg_lo[6], 0);
++			break;
++		case 3:
++			MapPrgWindow(0x8000, 0x2000, prg_hi[0], prg_lo[0], 0);
++			MapPrgWindow(0xA000, 0x2000, prg_hi[2], prg_lo[2], 0);
++			MapPrgWindow(0xC000, 0x2000, prg_hi[4], prg_lo[4], 0);
++			MapPrgWindow(0xE000, 0x2000, prg_hi[6], prg_lo[6], 0);
++			break;
++		default:
++			for (int i = 0; i < 8; i++) {
++				MapPrgWindow(0x8000 + i * 0x1000, 0x1000, prg_hi[i], prg_lo[i], 0);
++			}
++			break;
++	}
++
++	if (prg_mode & 0x80) {
++		MapPrgWindow(0x6000, 0x1000, ram_hi[0], ram_lo[0], 1);
++		MapPrgWindow(0x7000, 0x1000, ram_hi[1], ram_lo[1], 1);
++	} else {
++		MapPrgWindow(0x6000, 0x2000, ram_hi[0], ram_lo[0], 1);
++	}
++}
++
++static void SyncCHR(void) {
++	uint8 src = (chr_mode >> 6) & 3;
++	uint8 md = chr_mode & 7;
++	if (md > 3) md = 3;
++	int count = 1 << md;
++	uint32 bankSize = 0x2000 >> md;
++
++	if (src == 2) {
++		// FPGA-RAM as CHR (chip 0x11)
++		for (int i = 0; i < count; i++) {
++			uint32 b = ((uint32)chr_hi[i] << 8) | chr_lo[i];
++			uint32 baseOff = (b * bankSize) & 0x1FFF;
++			for (uint32 off = 0; off < bankSize; off += 0x400) {
++				setchr1r(0x11, i * bankSize + off, ((baseOff + off) & 0x1FFF) >> 10);
++			}
++		}
++		return;
++	}
++	if (src == 1 && m666_chrram && m666_chrram_size) {
++		for (int i = 0; i < count; i++) {
++			uint32 b = ((uint32)chr_hi[i] << 8) | chr_lo[i];
++			uint32 baseOff = (uint32)(((uint64)b * bankSize) % m666_chrram_size);
++			for (uint32 off = 0; off < bankSize; off += 0x400) {
++				setchr1r(0x10, i * bankSize + off, ((baseOff + off) % m666_chrram_size) >> 10);
++			}
++		}
++		return;
++	}
++
++	uint32 total = GetActualChrBytes();
++	if (!total) return;
++	for (int i = 0; i < count; i++) {
++		uint32 b = ((uint32)chr_hi[i] << 8) | chr_lo[i];
++		uint64 baseOff = (uint64)b * (uint64)bankSize;
++		for (uint32 off = 0; off < bankSize; off += 0x400) {
++			uint32 wrapped = (uint32)((baseOff + off) % total);
++			setchr1r(0, i * bankSize + off, wrapped >> 10);
++		}
++	}
++	// MMC2 Auto-CHR Latch 4 KB bank override ($4123)
++	if ((mmc2_ctrl & 0x80) != 0) {
++		int idx = mmc2_lat0 & 1;
++		uint32 b = ((uint32)mmc2_hi[idx] << 8) | mmc2_lo[idx];
++		uint64 baseOff = (uint64)b * 0x1000ULL;
++		for (uint32 off = 0; off < 0x1000; off += 0x400) {
++			setchr1r(0, off, (uint32)((baseOff + off) % total) >> 10);
++		}
++	}
++	if ((mmc2_ctrl & 0x40) != 0) {
++		int idx = 2 + (mmc2_lat1 & 1);
++		uint32 b = ((uint32)mmc2_hi[idx] << 8) | mmc2_lo[idx];
++		uint64 baseOff = (uint64)b * 0x1000ULL;
++		for (uint32 off = 0; off < 0x1000; off += 0x400) {
++			setchr1r(0, 0x1000 + off, (uint32)((baseOff + off) % total) >> 10);
++		}
++	}
++}
++
++static void M666_PpuHook(uint32 A) {
++	if ((mmc2_ctrl & 0xC0) == 0 || A >= 0x2000) return;
++	uint32 hiPlane = (A >> 3) & 0x1FF;
++	if ((A & 0x1000) == 0 && (mmc2_ctrl & 0x80)) {
++		if (hiPlane == 0x1FB && mmc2_lat0 != 0) { mmc2_lat0 = 0; SyncCHR(); }
++		else if (hiPlane == 0x1FD && mmc2_lat0 != 1) { mmc2_lat0 = 1; SyncCHR(); }
++	} else if ((A & 0x1000) != 0 && (mmc2_ctrl & 0x40)) {
++		if (hiPlane == 0x1FB && mmc2_lat1 != 0) { mmc2_lat1 = 0; SyncCHR(); }
++		else if (hiPlane == 0x1FD && mmc2_lat1 != 1) { mmc2_lat1 = 1; SyncCHR(); }
++	}
++}
++
++static void SyncNT(void) {
++	uint32 chrTotal = GetActualChrBytes();
++	for (int i = 0; i < 4; i++) {
++		uint8 src = (nt_ctrl[i] >> 6) & 3;
++		switch (src) {
++			case 0: // CIRAM
++				setntamem(NTARAM + ((nt_bank[i] & 1) << 10), 1, i);
++				break;
++			case 1: // CHR-RAM
++				if (m666_chrram && m666_chrram_size) {
++					setntamem(m666_chrram + (((uint32)nt_bank[i] << 10) % m666_chrram_size), 1, i);
++				} else {
++					setntamem(NTARAM + ((nt_bank[i] & 1) << 10), 1, i);
++				}
++				break;
++			case 2: // FPGA-RAM (low 4K shared with PPU)
++				setntamem(m666_fpga + ((nt_bank[i] & 3) << 10), 1, i);
++				break;
++			case 3: // CHR-ROM
++				if (VROM && chrTotal) {
++					setntamem(VROM + (((uint32)nt_bank[i] << 10) % chrTotal), 0, i);
++				} else {
++					setntamem(NTARAM + ((nt_bank[i] & 1) << 10), 1, i);
++				}
++				break;
++		}
++	}
++}
++
++static void SyncAll(void) {
++	SyncPRG();
++	SyncCHR();
++	SyncNT();
++}
++
++// ============================================================================
++// PPU Background Fetch Hook (Window Split + ExRAM + Hardware BG V/H-Flip)
++// Called by BOTH Old PPU (pputile.inc) and New PPU (BGData::Read)
++// ============================================================================
++static INLINE uint32 GetExtBank4k(uint8 ext) {
++	uint8 extFlipEn = (bg_ext_reg & 0x20) != 0;
++	uint32 upper = bg_ext_reg & 0x1F;
++	uint8 extVOnly = (bg_flip_ctrl & 0x80) != 0;
++	uint32 extra = bg_flip_ctrl & 0x3F;
++
++	if (!extFlipEn) {
++		return ((extra & 1) << 11) | (upper << 6) | (ext & 0x3F);
++	} else if (extVOnly) {
++		return ((upper & 1) << 11) | (extra << 5) | (ext & 0x1F);
++	} else {
++		return ((upper & 3) << 10) | (extra << 4) | (ext & 0x0F);
++	}
++}
++
++static INLINE uint8 ReadExtChrByte(uint32 addr) {
++	uint8 src = (chr_mode >> 6) & 3;
++	if (src == 2) return m666_fpga[addr & 0x1FFF];
++	if (src == 1 && m666_chrram && m666_chrram_size) return m666_chrram[addr % m666_chrram_size];
++	if (src == 3) return NTARAM[addr & 0x7FF];
++	uint32 total = GetActualChrBytes();
++	if (VROM && total) return VROM[addr % total];
++	return 0;
++}
++
++static INLINE uint8 M666_GetPxSlotMode(uint32 vadr) {
++	uint8 slot = (uint8)((vadr >> 10) & 7);
++	return (slot < 4) ? ((chr_px_lo >> (slot << 1)) & 3) : ((chr_px_hi >> ((slot - 4) << 1)) & 3);
++}
++
++static INLINE uint8 M666_ApplyPxMode(uint8 p0, uint8 p1, uint8 mode) {
++	switch (mode & 3) {
++		case 1: return (uint8)(p1 ^ p0);
++		case 2: return (uint8)(p1 | p0);
++		case 3: return (uint8)(p1 & ~p0);
++		default: return p1;
++	}
++}
++
++void M666_TransformSprTile(uint32 vadr, uint8 *p0, uint8 *p1) {
++	if (!(chr_px_ctrl & 0x80)) return;
++	uint8 pxMode = (chr_px_ctrl >> 2) & 0x03;
++	if (pxMode == 0) pxMode = M666_GetPxSlotMode(vadr);
++	if (pxMode) *p1 = M666_ApplyPxMode(*p0, *p1, pxMode);
++}
++
++void M666_FetchBgTile(int sl, int screenX, uint32 refreshAddr, uint32 vofs, uint8 *p0, uint8 *p1, uint8 *attr) {
++	int splitOn = (chr_mode & 0x10) != 0;
++	int inSplit = 0;
++	int screenCol = screenX & 31;
++
++	if (splitOn && sl >= 0 && sl < 240) {
++		int inY = (split_y0 <= split_y1)
++			? (sl >= split_y0 && sl < split_y1)
++			: (sl >= split_y0 || sl < split_y1);
++		if (inY) {
++			int inX = (split_x0 <= split_x1)
++				? (screenCol >= split_x0 && screenCol <= split_x1)
++				: (screenCol >= split_x0 || screenCol <= split_x1);
++			inSplit = inX;
++		}
++	}
++
++	uint8 tileIdx = 0;
++	uint8 ctrl = 0;
++	uint8 ext = 0;
++	uint8 outAttr = 0;
++	uint8 baseFineY = (uint8)(vofs & 7);
++
++	if (inSplit) {
++		int winY = (sl + split_sy) % 240;
++		int winCol = (screenCol + split_sx) & 31;
++		int winRow = winY >> 3;
++		int ntOff = (winRow << 5) | winCol;
++		uint32 winBase = ((uint32)(split_bank & 7)) << 10;
++
++		ctrl = split_ctrl;
++		if (ctrl & 0x20) {
++			tileIdx = fill_tile;
++		} else {
++			tileIdx = m666_fpga[winBase + ntOff];
++		}
++
++		if (ctrl & 0x03) {
++			ext = m666_fpga[(((ctrl >> 2) & 3) << 10) + ntOff];
++		}
++
++		if (ctrl & 0x01) {
++			outAttr = (ext >> 6) & 3;
++		} else if (ctrl & 0x20) {
++			outAttr = fill_attr & 3;
++		} else {
++			uint8 ab = m666_fpga[winBase + 0x3C0 + ((winRow >> 2) << 3) + (winCol >> 2)];
++			outAttr = (ab >> (((winRow & 2) << 1) | (winCol & 2))) & 3;
++		}
++		baseFineY = (uint8)(winY & 7);
++	} else {
++		int ntSlot = (refreshAddr >> 10) & 3;
++		int ntOff = refreshAddr & 0x3FF;
++		uint8 *ntMem = vnapage[ntSlot];
++
++		ctrl = nt_ctrl[ntSlot];
++		if (ctrl & 0x20) {
++			tileIdx = fill_tile;
++		} else {
++			tileIdx = ntMem[ntOff];
++		}
++
++		if (ctrl & 0x03) {
++			ext = m666_fpga[(((ctrl >> 2) & 3) << 10) + ntOff];
++		}
++
++		if (ctrl & 0x01) {
++			outAttr = (ext >> 6) & 3;
++		} else if (ctrl & 0x20) {
++			outAttr = fill_attr & 3;
++		} else {
++			uint8 zz = refreshAddr & 0x1F;
++			uint8 ab = ntMem[0x3C0 + (zz >> 2) + ((refreshAddr & 0x380) >> 4)];
++			outAttr = (ab >> ((zz & 2) + ((refreshAddr & 0x40) >> 4))) & 3;
++		}
++		baseFineY = (uint8)(vofs & 7);
++	}
++
++	int useBgExt = (ctrl & 0x02) != 0;
++	int splitFlipEn = (bg_flip_ctrl & 0x40) != 0;
++	int flipAllowed = (!inSplit || splitFlipEn);
++	int globalV = (bg_ext_reg & 0x80) != 0;
++	int globalH = (bg_ext_reg & 0x40) != 0;
++	int extFlipEn = (bg_ext_reg & 0x20) != 0;
++	int extVOnly = (bg_flip_ctrl & 0x80) != 0;
++
++	int tileV = (extFlipEn && useBgExt) ? ((ext & 0x20) != 0) : 0;
++	int tileH = (extFlipEn && !extVOnly && useBgExt) ? ((ext & 0x10) != 0) : 0;
++	int effV = flipAllowed && (globalV != tileV);
++	int effH = flipAllowed && (globalH != tileH);
++
++	uint8 fineY = effV ? (baseFineY ^ 7) : baseFineY;
++	uint8 b0, b1;
++
++	uint32 patAddr = (vofs & 0x1000) | ((uint32)tileIdx << 4) | fineY;
++	if (useBgExt) {
++		uint32 bank4k = GetExtBank4k(ext);
++		uint32 chrAddr = (bank4k << 12) | ((uint32)tileIdx << 4) | fineY;
++		b0 = ReadExtChrByte(chrAddr);
++		b1 = ReadExtChrByte(chrAddr | 8);
++	} else {
++		uint8 *ptr = &VPageR[patAddr >> 10][patAddr];
++		b0 = ptr[0];
++		b1 = ptr[8];
++	}
++
++	if (chr_px_ctrl & 0x80) {
++		if (!inSplit || (chr_px_ctrl & 0x40)) {
++			uint8 pxMode = chr_px_ctrl & 0x03;
++			if (pxMode == 0) {
++				pxMode = useBgExt ? ((chr_px_ctrl >> 4) & 0x03) : M666_GetPxSlotMode(patAddr);
++			}
++			if (pxMode) {
++				b1 = M666_ApplyPxMode(b0, b1, pxMode);
++			}
++		}
++	}
++
++	if (effH) {
++		b0 = m666_bitrev[b0];
++		b1 = m666_bitrev[b1];
++	}
++
++	*p0 = b0;
++	*p1 = b1;
++	*attr = outAttr;
++}
++
++// ============================================================================
++// Triple Expansion Audio Implementation (VRC6 + FDS + VRC7 OPLL)
++// ============================================================================
++
++// --- VRC6 ---
++static INLINE void M666_Vrc6DoPulseHQ(int ch) {
++	uint8 *reg = (ch == 0) ? vrc6_p1 : vrc6_p2;
++	int32 enabled = (vrc6_ctrl & 3) && (reg[2] & 0x80) && vrc6_vol;
++	int32 amp = enabled ? ((((int32)(reg[0] & 15) << 8) * 6 / 8) * vrc6_vol / 15) : 0;
++	int32 period = (reg[1] | ((reg[2] & 15) << 8)) + 1;
++
++	if (reg[2] & 0x80) {
++		if (reg[0] & 0x80) {
++			if (amp) {
++				for (int32 V = vrc6_cvbc[ch]; V < (int32)SOUNDTS; V++)
++					mapperWaveHi[V] += amp;
++			}
++		} else {
++			int32 thresh = (reg[0] >> 4) & 7;
++			for (int32 V = vrc6_cvbc[ch]; V < (int32)SOUNDTS; V++) {
++				if (amp && vrc6_dcount[ch] > thresh)
++					mapperWaveHi[V] += amp;
++				vrc6_vcount[ch]--;
++				if (vrc6_vcount[ch] <= 0) {
++					vrc6_vcount[ch] = period;
++					vrc6_dcount[ch] = (vrc6_dcount[ch] + 1) & 15;
++				}
++			}
++		}
++	}
++	vrc6_cvbc[ch] = SOUNDTS;
++}
++
++static void M666_Vrc6DoSawHQ(void) {
++	int32 outEn = (vrc6_ctrl & 3) && vrc6_vol;
++	if (vrc6_saw[2] & 0x80) {
++		int32 period = (vrc6_saw[1] + ((vrc6_saw[2] & 15) << 8) + 1) << 1;
++		for (int32 V = vrc6_cvbc[2]; V < (int32)SOUNDTS; V++) {
++			if (outEn) {
++				int32 samp = ((((vrc6_saw_acc >> 3) & 0x1F) << 8) * 6 / 8) * vrc6_vol / 15;
++				mapperWaveHi[V] += samp;
++			}
++			vrc6_vcount[2]--;
++			if (vrc6_vcount[2] <= 0) {
++				vrc6_vcount[2] = period;
++				vrc6_saw_acc += vrc6_saw[0] & 0x3F;
++				vrc6_saw_step++;
++				if (vrc6_saw_step == 7) {
++					vrc6_saw_step = 0;
++					vrc6_saw_acc = 0;
++				}
++			}
++		}
++	}
++	vrc6_cvbc[2] = SOUNDTS;
++}
++
++static INLINE void M666_Vrc6DoPulseLQ(int ch) {
++	uint8 *reg = (ch == 0) ? vrc6_p1 : vrc6_p2;
++	int32 start = vrc6_cvbc[ch];
++	int32 end = (SOUNDTS << 16) / soundtsinc;
++	if (end <= start) return;
++	vrc6_cvbc[ch] = end;
++
++	int32 enabled = (vrc6_ctrl & 3) && (reg[2] & 0x80) && vrc6_vol;
++	int32 amp = enabled ? (((((int32)(reg[0] & 15) << 8) * 6 / 8) >> 4) * vrc6_vol / 15) : 0;
++	if (reg[2] & 0x80) {
++		if (reg[0] & 0x80) {
++			if (amp) {
++				for (int32 V = start; V < end; V++)
++					Wave[V >> 4] += amp;
++			}
++		} else {
++			int32 thresh = (reg[0] >> 4) & 7;
++			int32 freq = ((reg[1] | ((reg[2] & 15) << 8)) + 1) << 17;
++			for (int32 V = start; V < end; V++) {
++				if (amp && vrc6_dcount[ch] > thresh)
++					Wave[V >> 4] += amp;
++				vrc6_vcount[ch] -= nesincsize;
++				while (vrc6_vcount[ch] <= 0) {
++					vrc6_vcount[ch] += freq;
++					vrc6_dcount[ch] = (vrc6_dcount[ch] + 1) & 15;
++				}
++			}
++		}
++	}
++}
++
++static void M666_Vrc6DoSawLQ(void) {
++	int32 start = vrc6_cvbc[2];
++	int32 end = (SOUNDTS << 16) / soundtsinc;
++	if (end <= start) return;
++	vrc6_cvbc[2] = end;
++
++	int32 outEn = (vrc6_ctrl & 3) && vrc6_vol;
++	if (vrc6_saw[2] & 0x80) {
++		uint32 freq3 = (vrc6_saw[1] + ((vrc6_saw[2] & 15) << 8) + 1);
++		for (int32 V = start; V < end; V++) {
++			vrc6_saw_lq_acc -= nesincsize;
++			while (vrc6_saw_lq_acc <= 0) {
++				vrc6_saw_lq_acc += (int32)(freq3 << 18);
++				vrc6_saw_acc += vrc6_saw[0] & 0x3F;
++				vrc6_saw_step++;
++				if (vrc6_saw_step == 7) {
++					vrc6_saw_step = 0;
++					vrc6_saw_acc = 0;
++				}
++				vrc6_saw_lq_duff = ((((vrc6_saw_acc >> 3) & 0x1F) << 4) * 6 / 8) * vrc6_vol / 15;
++			}
++			if (outEn)
++				Wave[V >> 4] += vrc6_saw_lq_duff;
++		}
++	}
++}
++
++static void M666_Vrc6CatchUp(void) {
++	if (!FSettings.SndRate) return;
++	if (FSettings.soundq >= 1) {
++		M666_Vrc6DoPulseHQ(0);
++		M666_Vrc6DoPulseHQ(1);
++		M666_Vrc6DoSawHQ();
++	} else {
++		M666_Vrc6DoPulseLQ(0);
++		M666_Vrc6DoPulseLQ(1);
++		M666_Vrc6DoSawLQ();
++	}
++}
++
++// --- FDS ---
++static INLINE int32 m666_sign_x(int n, int32 v) {
++	return ((int32)((uint32)v << (32 - n)) >> (32 - n));
++}
++
++static void M666_FdsDoEnv(void) {
++	for (int x = 0; x < 2; x++) {
++		if (!(m666_fds.spsg[x << 2] & 0x80) && !(m666_fds.spsg[3] & 0x40)) {
++			if (m666_fds.env_cnt[x] <= 0) {
++				if (m666_fds.spsg[x << 2] & 0x40) {
++					if (m666_fds.amplitude[x] < 0x3F) m666_fds.amplitude[x]++;
++				} else {
++					if (m666_fds.amplitude[x] > 0) m666_fds.amplitude[x]--;
++				}
++				m666_fds.env_cnt[x] = (m666_fds.spsg[x << 2] & 0x3F);
++			} else {
++				m666_fds.env_cnt[x]--;
++			}
++		}
++	}
++}
++
++static void M666_FdsClockMod(void) {
++	if (!m666_fds.mod_disabled) {
++		uint32 prev = m666_fds.mod_pos;
++		m666_fds.mod_pos += m666_fds.mod_freq;
++
++		if ((m666_fds.mod_pos & (0x3F << 11)) != (prev & (0x3F << 11))) {
++			const int32 mw = m666_fds.mwave[(m666_fds.mod_pos >> 16) & 0x1F];
++			m666_fds.sweep_bias = (m666_fds.sweep_bias + mw) & 0x7FF;
++			if (mw == 0x10) m666_fds.sweep_bias = 0;
++		}
++
++		int32 temp = m666_sign_x(11, m666_fds.sweep_bias) * ((m666_fds.amplitude[1] > 0x20) ? 0x20 : m666_fds.amplitude[1]);
++		if (temp & 0x0F0) {
++			temp /= 256;
++			if (m666_fds.sweep_bias & 0x400) temp--;
++			else temp += 2;
++		} else {
++			temp /= 256;
++		}
++
++		if (temp >= 194) temp -= 258;
++		if (temp < -64) temp += 256;
++		m666_fds.mod_out = temp;
++	}
++}
++
++static void M666_FdsClockCarrier(void) {
++	int32 freq;
++	if (!m666_fds.mod_disabled) {
++		freq = (int32)(m666_fds.cwave_freq << 6) + (int32)m666_fds.cwave_freq * m666_fds.mod_out;
++		if (freq < 0) freq = 0;
++	} else {
++		freq = (int32)(m666_fds.cwave_freq << 6);
++	}
++	m666_fds.cwave_pos += (uint32)freq;
++}
++
++static int32 M666_FdsDoSound(void) {
++	uint32 prevPos = m666_fds.cwave_pos;
++	m666_fds.count += m666_fds.cycles;
++	while (m666_fds.count >= ((int64)1 << 40)) {
++		m666_fds.count -= ((int64)1 << 40);
++		M666_FdsClockMod();
++		if (!(m666_fds.spsg[3] & 0x80)) {
++			M666_FdsClockCarrier();
++		}
++		m666_fds.envcount--;
++		if (m666_fds.envcount <= 0) {
++			m666_fds.envcount += (int64)m666_fds.spsg[0xA] * 3;
++			M666_FdsDoEnv();
++		}
++	}
++
++	if ((m666_fds.cwave_pos ^ prevPos) & (1u << 21)) {
++		int k = m666_fds.amplitude[0];
++		if (k > 0x20) k = 0x20;
++		m666_fds.sample_cache_out = (m666_fds.cwave[(m666_fds.cwave_pos >> 21) & 0x3F] * k) * 4 / ((m666_fds.spsg[9] & 3) + 2);
++	}
++	return m666_fds.sample_cache_out;
++}
++
++static void M666_FdsRenderHQ(void) {
++	if (!(m666_fds.spsg[9] & 0x80)) {
++		int outEn = fds_en && fds_vol;
++		for (uint32 x = (uint32)fds_fbc; x < SOUNDTS; x++) {
++			int32 t = M666_FdsDoSound();
++			if (outEn) {
++				t += t >> 1;
++				mapperWaveHi[x] += (t * fds_vol) / 15;
++			}
++		}
++	}
++	fds_fbc = SOUNDTS;
++}
++
++static void M666_FdsRenderLQ(void) {
++	int32 start = fds_fbc;
++	int32 end = (SOUNDTS << 16) / soundtsinc;
++	if (end <= start) return;
++	fds_fbc = end;
++	if (!(m666_fds.spsg[9] & 0x80)) {
++		int outEn = fds_en && fds_vol;
++		for (int32 x = start; x < end; x++) {
++			int32 t = M666_FdsDoSound();
++			if (outEn) {
++				t += t >> 1;
++				t >>= 4;
++				Wave[x >> 4] += (t * fds_vol) / 15;
++			}
++		}
++	}
++}
++
++static void M666_FdsCatchUp(void) {
++	if (!FSettings.SndRate) return;
++	if (FSettings.soundq >= 1) M666_FdsRenderHQ();
++	else M666_FdsRenderLQ();
++}
++
++// --- VRC7 ---
++static void M666_Vrc7FillScaled(int32 *buf, int32 count, int shift) {
++	if (!m666_opll || count <= 0) return;
++	for (int32 i = 0; i < count; i++) {
++		int32 s = OPLL_calc(m666_opll);
++		if (vrc7_en && vrc7_vol) {
++			buf[i] += ((s * (int32)vrc7_vol) / 15) << shift;
++		}
++	}
++}
++
++static void M666_Vrc7CatchUpLQ(void) {
++	if (!FSettings.SndRate || FSettings.soundq >= 1 || !m666_opll) return;
++	int32 z = ((SOUNDTS << 16) / soundtsinc) >> 4;
++	int32 a = z - vrc7_dwave;
++	if (a > 0) {
++		M666_Vrc7FillScaled(&Wave[vrc7_dwave], a, 1);
++		vrc7_dwave += a;
++	}
++}
++
++// --- KYLXBN-Fixed Namco N163 (8-ch Wavetable) ---
++static INLINE int32 M666_N163StepChannel(int c, uint16 rcp14, int classic) {
++	uint8 base = (uint8)(0x40 + (c << 3));
++	uint32 freq = n163_ram[base] | ((uint32)n163_ram[base + 2] << 8) | ((uint32)(n163_ram[base + 4] & 0x03) << 16);
++	uint32 phase = n163_ram[base + 1] | ((uint32)n163_ram[base + 3] << 8) | ((uint32)n163_ram[base + 5] << 16);
++	uint32 lenSamp = 256u - (n163_ram[base + 4] & 0xFCu);
++	uint8 waddr = n163_ram[base + 6];
++	uint8 vol = n163_ram[base + 7] & 0x0F;
++
++	uint32 nextPhase;
++	if (classic) {
++		uint32 sum = phase + freq;
++		uint32 phi = sum >> 16;
++		if (phi >= lenSamp) phi -= lenSamp;
++		if (phi >= lenSamp) phi = 0;
++		nextPhase = ((phi & 0xFFu) << 16) | (sum & 0xFFFFu);
++		n163_subphase[c] = 0;
++	} else {
++		uint64 ext = ((uint64)phase << 14) | (uint64)n163_subphase[c];
++		ext += (uint64)freq * (uint64)rcp14;
++		n163_subphase[c] = (uint16)(ext & 0x3FFFu);
++		uint32 p24 = (uint32)(ext >> 14);
++		uint32 phi = p24 >> 16;
++		if (phi >= lenSamp) phi -= lenSamp;
++		if (phi >= lenSamp) phi = 0;
++		nextPhase = ((phi & 0xFFu) << 16) | (p24 & 0xFFFFu);
++	}
++
++	n163_ram[base + 1] = (uint8)(nextPhase & 0xFFu);
++	n163_ram[base + 3] = (uint8)((nextPhase >> 8) & 0xFFu);
++	n163_ram[base + 5] = (uint8)((nextPhase >> 16) & 0xFFu);
++
++	uint8 sampIdx = (uint8)((waddr + ((nextPhase >> 16) & 0xFFu)) & 0xFFu);
++	uint16 wpage = n163_ext_wave ? (n163_ch_wpage[c] & 0x07) : 0;
++	uint8 byteVal = n163_ram[(wpage << 7) | (sampIdx >> 1)];
++	uint8 nib = (sampIdx & 1) ? ((byteVal >> 4) & 0x0F) : (byteVal & 0x0F);
++	int32 waveSigned = (int32)nib * 2 - 15; // -15..+15 (zero DC offset)
++	return waveSigned * (int32)vol;         // -225..+225
++}
++
++static INLINE void M666_N163Tick15(void) {
++	uint8 numChM1 = (n163_ram[0x7F] >> 4) & 0x07;
++	int firstCh = 7 - numChM1;
++	uint16 rcp14 = m666_n163_rcp14[numChM1];
++
++	if (n163_classic) {
++		if (n163_classic_ch < firstCh) n163_classic_ch = (uint8)firstCh;
++		int32 prod = M666_N163StepChannel(n163_classic_ch, rcp14, 1);
++		n163_last_out = prod * 16; // -3600..+3600
++		n163_classic_ch = (n163_classic_ch == 7) ? (uint8)firstCh : (uint8)(n163_classic_ch + 1);
++	} else {
++		int32 sumAcc = 0;
++		for (int c = firstCh; c <= 7; c++) {
++			sumAcc += M666_N163StepChannel(c, rcp14, 0);
++		}
++		n163_last_out = (sumAcc * (int32)rcp14) >> 10; // -3600..+3600
++	}
++}
++
++static void M666_N163RenderHQ(void) {
++	int outEn = n163_en && n163_vol;
++	int32 scaled = outEn ? ((n163_last_out * (int32)n163_vol) / 15) : 0;
++	for (uint32 x = (uint32)n163_cvbc; x < SOUNDTS; x++) {
++		if (++n163_m2div >= 15) {
++			n163_m2div = 0;
++			M666_N163Tick15();
++			scaled = outEn ? ((n163_last_out * (int32)n163_vol) / 15) : 0;
++		}
++		if (outEn) {
++			mapperWaveHi[x] += scaled;
++		}
++	}
++	n163_cvbc = SOUNDTS;
++}
++
++static void M666_N163RenderLQ(void) {
++	int32 start = n163_cvbc;
++	int32 end = (SOUNDTS << 16) / soundtsinc;
++	if (end <= start) return;
++	n163_cvbc = end;
++	int outEn = n163_en && n163_vol;
++	for (int32 x = start; x < end; x++) {
++		n163_lq_acc += n163_lq_step;
++		while (n163_lq_acc >= ((int64)15 << 32)) {
++			n163_lq_acc -= ((int64)15 << 32);
++			M666_N163Tick15();
++		}
++		if (outEn) {
++			Wave[x >> 4] += ((n163_last_out * (int32)n163_vol) / 15) >> 4;
++		}
++	}
++}
++
++static void M666_N163CatchUp(void) {
++	if (!FSettings.SndRate) return;
++	if (FSettings.soundq >= 1) M666_N163RenderHQ();
++	else M666_N163RenderLQ();
++}
++
++// --- Sunsoft 5B (Full YM2149F w/ Envelope & Noise) ---
++static INLINE void M666_S5bEvalOut(void) {
++	uint8 envLvl = s5b_eatt ? (s5b_estep & 31) : (31 - (s5b_estep & 31));
++	uint8 mix = s5b_regs[7];
++	int32 sum = 0;
++	for (int ch = 0; ch < 3; ch++) {
++		uint8 vr = s5b_regs[8 + ch];
++		int useEnv = (vr & 0x10) != 0;
++		uint8 lvl5 = useEnv ? envLvl : (uint8)(((vr & 0x0F) << 1) | ((vr & 0x0F) ? 1 : 0));
++		int tdis = ((mix >> ch) & 1) != 0;
++		int ndis = ((mix >> (ch + 3)) & 1) != 0;
++		int gate = (s5b_tout[ch] != 0 || tdis) && (s5b_nout != 0 || ndis);
++		int32 amp = m666_5b_dac[lvl5];
++		if (tdis && ndis) sum += useEnv ? (amp - 128) : 0;
++		else sum += gate ? amp : -amp;
++	}
++	s5b_last_out = sum * 4; // -3060..+3060 (matches N163 HQ scale)
++}
++
++static INLINE void M666_S5bTick16(void) {
++	for (int ch = 0; ch < 3; ch++) {
++		uint16 p = (uint16)(s5b_regs[ch * 2] | ((s5b_regs[ch * 2 + 1] & 0x0F) << 8));
++		if (p == 0) p = 1;
++		if (s5b_tcnt[ch] + 1 >= p) { s5b_tcnt[ch] = 0; s5b_tout[ch] ^= 1; }
++		else s5b_tcnt[ch]++;
++	}
++	uint8 np = (uint8)((s5b_regs[6] & 0x1F) << 1);
++	if (np == 0) np = 2;
++	if (s5b_ncnt + 1 >= np) {
++		s5b_ncnt = 0;
++		uint32 fb = (s5b_nlfsr ^ (s5b_nlfsr >> 3)) & 1u;
++		s5b_nlfsr = (s5b_nlfsr >> 1) | (fb << 16);
++		s5b_nout = (uint8)(s5b_nlfsr & 1u);
++	} else s5b_ncnt++;
++	uint16 ep = (uint16)(s5b_regs[11] | (s5b_regs[12] << 8));
++	if (ep == 0) ep = 1;
++	if (s5b_ecnt + 1 >= ep) {
++		s5b_ecnt = 0;
++		if (!s5b_ehold) {
++			if (s5b_estep == 31) {
++				int cont = (s5b_eshape & 0x08) != 0;
++				int alt  = (s5b_eshape & 0x02) != 0;
++				int hold = (s5b_eshape & 0x01) != 0;
++				if (!cont) { s5b_estep = 31; s5b_eatt = 0; s5b_ehold = 1; }
++				else if (hold) { if (alt) s5b_eatt ^= 1; s5b_estep = 31; s5b_ehold = 1; }
++				else { if (alt) s5b_eatt ^= 1; s5b_estep = 0; }
++			} else s5b_estep++;
++		}
++	} else s5b_ecnt++;
++	M666_S5bEvalOut();
++}
++
++static void M666_S5bRenderHQ(void) {
++	int outEn = s5b_en && s5b_vol;
++	int32 scaled = outEn ? ((s5b_last_out * (int32)s5b_vol) / 15) : 0;
++	for (uint32 x = (uint32)s5b_cvbc; x < SOUNDTS; x++) {
++		if (++s5b_m2div >= 16) {
++			s5b_m2div = 0;
++			M666_S5bTick16();
++			scaled = outEn ? ((s5b_last_out * (int32)s5b_vol) / 15) : 0;
++		}
++		if (outEn) mapperWaveHi[x] += scaled;
++	}
++	s5b_cvbc = SOUNDTS;
++}
++
++static void M666_S5bRenderLQ(void) {
++	int32 start = s5b_cvbc;
++	int32 end = (SOUNDTS << 16) / soundtsinc;
++	if (end <= start) return;
++	s5b_cvbc = end;
++	int outEn = s5b_en && s5b_vol;
++	for (int32 x = start; x < end; x++) {
++		s5b_lq_acc += n163_lq_step;
++		while (s5b_lq_acc >= ((int64)16 << 32)) {
++			s5b_lq_acc -= ((int64)16 << 32);
++			M666_S5bTick16();
++		}
++		if (outEn) Wave[x >> 4] += ((s5b_last_out * (int32)s5b_vol) / 15) >> 4;
++	}
++}
++
++static void M666_S5bCatchUp(void) {
++	if (!FSettings.SndRate) return;
++	if (FSettings.soundq >= 1) M666_S5bRenderHQ();
++	else M666_S5bRenderLQ();
++}
++
++// --- MMC5 Audio (2x 2A03 Pulses + 8-bit Raw PCM DAC) ---
++static INLINE void M666_Mmc5EvalOut(void) {
++	int32 pSum = 0;
++	for (int i = 0; i < 2; i++) {
++		if (mmc5_p[i].en && mmc5_p[i].len > 0) {
++			if ((m666_mmc5_duty[mmc5_p[i].duty & 3] >> (7 - (mmc5_p[i].step & 7))) & 1) {
++				pSum += mmc5_p[i].cvol ? mmc5_p[i].vparam : mmc5_p[i].edecay;
++			}
++		}
++	}
++	int32 fxPcm = (int32)mmc5_pcm - 128;
++	if (m666v3.fxActive) fxPcm = (fxPcm * 5) >> 1;
++	int32 pcm = mmc5_pcm_en ? ((fxPcm + m666v3.output()) * 2) : 0;
++	mmc5_last_out = (pSum * 8 + pcm) * 8; // Matches VRC6/N163 HQ scale
++}
++
++static INLINE void M666_Mmc5Clock1(void) {
++	if(speech12.state.end) { speech12.tick(SpeechHz()); speechClock++; }
++	if (mmc5_pcm_en) m666v3.tick(mmc5_pcm);
++	mmc5_m2par ^= 1;
++	if (mmc5_m2par == 0) {
++		for (int i = 0; i < 2; i++) {
++			if (mmc5_p[i].timer == 0) {
++				mmc5_p[i].timer = mmc5_p[i].period;
++				mmc5_p[i].step = (uint8)((mmc5_p[i].step + 1) & 7);
++			} else mmc5_p[i].timer--;
++		}
++	}
++	if (++mmc5_fcnt >= 7457) {
++		mmc5_fcnt = 0;
++		for (int i = 0; i < 2; i++) {
++			if (!mmc5_p[i].halt && mmc5_p[i].len > 0) mmc5_p[i].len--;
++			if (mmc5_p[i].estart) {
++				mmc5_p[i].estart = 0; mmc5_p[i].edecay = 15; mmc5_p[i].ediv = mmc5_p[i].vparam;
++			} else if (mmc5_p[i].ediv == 0) {
++				mmc5_p[i].ediv = mmc5_p[i].vparam;
++				if (mmc5_p[i].edecay > 0) mmc5_p[i].edecay--;
++				else if (mmc5_p[i].halt) mmc5_p[i].edecay = 15;
++			} else mmc5_p[i].ediv--;
++		}
++	}
++	M666_Mmc5EvalOut();
++}
++
++static void M666_Mmc5RenderHQ(void) {
++	int outEn = mmc5_en && mmc5_vol;
++	for (uint32 x = (uint32)mmc5_cvbc; x < SOUNDTS; x++) {
++		M666_Mmc5Clock1();
++		mapperWaveHi[x] += speech12.state.level / 8;
++		if (outEn) mapperWaveHi[x] += (mmc5_last_out * (int32)mmc5_vol) / 15;
++	}
++	mmc5_cvbc = SOUNDTS;
++}
++
++static void M666_Mmc5RenderLQ(void) {
++	int32 start = mmc5_cvbc;
++	int32 end = (SOUNDTS << 16) / soundtsinc;
++	if (end <= start) return;
++	mmc5_cvbc = end;
++	int outEn = mmc5_en && mmc5_vol;
++	for (int32 x = start; x < end; x++) {
++		mmc5_lq_acc += n163_lq_step;
++		while (mmc5_lq_acc >= ((int64)1 << 32)) {
++			mmc5_lq_acc -= ((int64)1 << 32);
++			M666_Mmc5Clock1();
++		}
++		Wave[x >> 4] += (speech12.state.level / 8) >> 4;
++		if (outEn) Wave[x >> 4] += ((mmc5_last_out * (int32)mmc5_vol) / 15) >> 4;
++	}
++}
++
++static void M666_Mmc5CatchUp(void) {
++	if (!FSettings.SndRate) return;
++	if (FSettings.soundq >= 1) M666_Mmc5RenderHQ();
++	else M666_Mmc5RenderLQ();
++}
++
++// --- Combined GameExpSound Callbacks ---
++static void M666_SoundLQ(int Count) {
++	M666_Vrc6DoPulseLQ(0);
++	M666_Vrc6DoPulseLQ(1);
++	M666_Vrc6DoSawLQ();
++	for (int i = 0; i < 3; i++) vrc6_cvbc[i] = Count;
++
++	M666_FdsRenderLQ();
++	fds_fbc = Count;
++
++	M666_N163RenderLQ();
++	n163_cvbc = Count;
++
++	M666_S5bRenderLQ();
++	s5b_cvbc = Count;
++
++	M666_Mmc5RenderLQ();
++	mmc5_cvbc = Count;
++
++	int32 z = ((SOUNDTS << 16) / soundtsinc) >> 4;
++	int32 a = z - vrc7_dwave;
++	if (a > 0) M666_Vrc7FillScaled(&Wave[vrc7_dwave], a, 1);
++	vrc7_dwave = 0;
++}
++
++static void M666_SoundHQ(void) {
++	M666_Vrc6DoPulseHQ(0);
++	M666_Vrc6DoPulseHQ(1);
++	M666_Vrc6DoSawHQ();
++	M666_FdsRenderHQ();
++	M666_N163RenderHQ();
++	M666_S5bRenderHQ();
++	M666_Mmc5RenderHQ();
++}
++
++static void M666_SyncHQ(int32 ts) {
++	for (int i = 0; i < 3; i++) vrc6_cvbc[i] = ts;
++	fds_fbc = ts;
++	n163_cvbc = ts;
++	s5b_cvbc = ts;
++	mmc5_cvbc = ts;
++}
++
++static void M666_SoundNeo(int32 *OutWave, int Count) {
++	M666_Vrc7FillScaled(OutWave, Count, 4);
++}
++
++static void M666_SoundRChange(void) {
++	if (FSettings.SndRate) {
++		double clockRate = PAL ? PAL_CPU : NTSC_CPU;
++		n163_lq_step = (int64)(((double)((int64)1 << 32) * clockRate) / (double)(FSettings.SndRate * 16));
++		if (FSettings.soundq >= 1) {
++			m666_fds.cycles = (int64)1 << 39;
++		} else {
++			m666_fds.cycles = (int64)(((double)((int64)1 << 40) * clockRate) / (double)(FSettings.SndRate * 16));
++		}
++		if (m666_opll) {
++			OPLL_set_rate(m666_opll, FSettings.SndRate);
++		}
++	}
++}
++
++static void M666_SoundKill(void) {
++	if (m666_opll) {
++		OPLL_delete(m666_opll);
++		m666_opll = NULL;
++	}
++}
++
++static void M666_InitAudio(void) {
++	memset(vrc6_p1, 0, sizeof(vrc6_p1));
++	memset(vrc6_p2, 0, sizeof(vrc6_p2));
++	memset(vrc6_saw, 0, sizeof(vrc6_saw));
++	memset(vrc6_cvbc, 0, sizeof(vrc6_cvbc));
++	memset(vrc6_vcount, 0, sizeof(vrc6_vcount));
++	memset(vrc6_dcount, 0, sizeof(vrc6_dcount));
++	vrc6_ctrl = 0x00;
++	vrc6_vol = 0x0F;
++	vrc6_saw_step = 0;
++	vrc6_saw_acc = 0;
++	vrc6_saw_lq_acc = 0;
++	vrc6_saw_lq_duff = 0;
++
++	memset(&m666_fds, 0, sizeof(m666_fds));
++	fds_fbc = 0;
++	fds_en = 1;
++	fds_vol = 0x0F;
++
++	vrc7_reg = 0;
++	vrc7_en = 1;
++	vrc7_vol = 0x0F;
++	vrc7_dwave = 0;
++
++	memset(n163_ram, 0, sizeof(n163_ram));
++	memset(n163_subphase, 0, sizeof(n163_subphase));
++	memset(n163_ch_wpage, 0, sizeof(n163_ch_wpage));
++	n163_addr = 0;
++	n163_autoinc = 0;
++	n163_en = 1;
++	n163_classic = 0;
++	n163_ext_wave = 0;
++	n163_vol = 0x0F;
++	n163_cpu_ext_mode = 0;
++	n163_wpage_ch_sel = 0;
++	n163_cpu_ext_page = 0;
++	n163_m2div = 0;
++	n163_classic_ch = 7;
++	n163_last_out = 0;
++	n163_cvbc = 0;
++	n163_lq_acc = 0;
++
++	memset(s5b_regs, 0, sizeof(s5b_regs));
++	s5b_regs[7] = 0x3F;
++	s5b_sel = 0; s5b_en = 1; s5b_vol = 0x0F; s5b_m2div = 0;
++	memset(s5b_tcnt, 0, sizeof(s5b_tcnt));
++	memset(s5b_tout, 0, sizeof(s5b_tout));
++	s5b_ncnt = 0; s5b_nlfsr = 0x1FFFF; s5b_nout = 1;
++	s5b_ecnt = 0; s5b_estep = 0; s5b_ehold = 0; s5b_eatt = 0; s5b_eshape = 0;
++	s5b_last_out = 0; s5b_cvbc = 0; s5b_lq_acc = 0;
++
++	memset(mmc5_p, 0, sizeof(mmc5_p));
++	m666v3.reset();
++    speech12.attach(nullptr, 0);
++    uint64 base = 16ULL + iNESPRGBytes + iNESCHRBytes;
++    if(MiscROM) {
++        uint64 packOff = base > M666Voice12::PackOffset ? base : (uint64)M666Voice12::PackOffset;
++        uint32 pad = (base < packOff) ? (uint32)(packOff - base) : 0u;
++        uint32 dirBase = (uint32)((packOff + 0x200000ULL) & 0xFFFFFFULL);
++        if(pad < MiscROM_size) speech12.attach(MiscROM + pad, MiscROM_size - pad, dirBase);
++    }
++	mmc5_pcm = 0x80; mmc5_en = 1; mmc5_pcm_en = 0; mmc5_vol = 0x0F;
++	mmc5_m2par = 0; mmc5_fcnt = 0; mmc5_last_out = 0; mmc5_cvbc = 0; mmc5_lq_acc = 0;
++
++	if (m666_opll) {
++		OPLL_delete(m666_opll);
++		m666_opll = NULL;
++	}
++	m666_opll = OPLL_new(3579545, FSettings.SndRate ? FSettings.SndRate : 48000);
++	OPLL_reset(m666_opll);
++	OPLL_reset(m666_opll);
++
++	GameExpSound.Fill = M666_SoundLQ;
++	memset(mapperWaveHi, 0, sizeof(mapperWaveHi));
++    GameExpSound.MixSignedHi = MixSignedHi;
++    GameExpSound.HiFill = M666_SoundHQ;
++	GameExpSound.HiSync = M666_SyncHQ;
++	GameExpSound.NeoFill = M666_SoundNeo;
++	GameExpSound.RChange = M666_SoundRChange;
++	GameExpSound.Kill = M666_SoundKill;
++
++	M666_SoundRChange();
++}
++
++// ============================================================================
++// Scanline IRQ Hook & NMI Auto-Ack
++// ============================================================================
++int M666_GetIrqDotForScanline(int sl) {
++	if (sl >= 0 && sl < 240 && sl_irq_en && sl_latch != 0 && sl == (int)sl_latch) {
++		int dot = (int)sl_offset * 2 - 1;
++		if (dot < 1) dot = 1;
++		if (dot > 320) dot = 320;
++		return dot;
++	}
++	return -1;
++}
++
++void M666_FireIrq(void) {
++	sl_irq_pending = 1;
++	sl_irq_cycle = timestampbase + timestamp;
++	X6502_IRQBegin(FCEU_IQEXT);
++}
++
++static DECLFR(M666_NmiVectorRead) {
++	if (sl_irq_pending) {
++		sl_irq_pending = 0;
++		X6502_IRQEnd(FCEU_IQEXT);
++	}
++	return CartBR(A);
++}
++
++// ============================================================================
++// CPU Memory & Register Handlers
++// ============================================================================
++static DECLFR(M666_FdsRead) {
++	if (A >= 0x4040 && A <= 0x407F) {
++		if (m666_fds.spsg[9] & 0x80) {
++			return m666_fds.cwave[A & 0x3F] | (X.DB & 0xC0);
++		}
++		return m666_fds.cwave[(m666_fds.cwave_pos >> 21) & 0x3F] | (X.DB & 0xC0);
++	}
++	if (A == 0x4090) return (m666_fds.amplitude[0] & 0x3F) | (X.DB & 0xC0);
++	if (A == 0x4092) return (m666_fds.amplitude[1] & 0x3F) | (X.DB & 0xC0);
++	return X.DB;
++}
++
++static DECLFW(M666_FdsWrite) {
++	if (!seqWriting) seq666.cpuWrite(A);
++	if (A == 0x4023) return;
++	M666_FdsCatchUp();
++	if (A >= 0x4040 && A <= 0x407F) {
++		if (m666_fds.spsg[9] & 0x80) {
++			m666_fds.cwave[A & 0x3F] = V & 0x3F;
++		}
++		return;
++	}
++	if (A >= 0x4080 && A <= 0x408A) {
++		uint32 reg = A - 0x4080;
++		switch (reg) {
++			case 0x0:
++			case 0x4:
++				if (V & 0x80) m666_fds.amplitude[reg >> 2] = V & 0x3F;
++				break;
++			case 0x2:
++				m666_fds.cwave_freq = (m666_fds.cwave_freq & 0xFF00) | V;
++				break;
++			case 0x3:
++				if (!(V & 0x80) && (m666_fds.spsg[3] & 0x80)) {
++					m666_fds.cwave_pos = 0;
++				}
++				m666_fds.cwave_freq = (m666_fds.cwave_freq & 0x00FF) | ((uint32)(V & 0x0F) << 8);
++				break;
++			case 0x5:
++				m666_fds.sweep_bias = (int32)(V & 0x7F) << 4;
++				m666_fds.mod_pos = 0;
++				break;
++			case 0x6:
++				m666_fds.mod_freq = (m666_fds.mod_freq & 0xFF00) | V;
++				break;
++			case 0x7:
++				m666_fds.mod_freq = (m666_fds.mod_freq & 0x00FF) | ((uint32)(V & 0x0F) << 8);
++				m666_fds.mod_disabled = (V & 0x80) != 0;
++				break;
++			case 0x8:
++				if (m666_fds.mod_disabled) {
++					for (int i = 0; i < 31; i++) m666_fds.mwave[i] = m666_fds.mwave[i + 1];
++					m666_fds.mwave[31] = (int8)m666_fds_bias_tab[V & 7];
++					if ((V & 7) == 4) m666_fds.mwave[31] = 0x10;
++				}
++				break;
++		}
++		m666_fds.spsg[reg] = V;
++	}
++}
++
++static DECLFR(M666_FpgaRead) {
++	if (A < 0x5000) return m666_fpga[0x1800 + (A & 0x7FF)];
++	return m666_fpga[((uint32)(fpga_bank & 1) << 12) | (A & 0xFFF)];
++}
++
++static DECLFW(M666_FpgaWrite) {
++	if (A < 0x5000) {
++		m666_fpga[0x1800 + (A & 0x7FF)] = V;
++	} else {
++		FCEUPPU_LineUpdate();
++		m666_fpga[((uint32)(fpga_bank & 1) << 12) | (A & 0xFFF)] = V;
++	}
++}
++
++// ============================================================================
++// Sprite unit and bank assist ($4190-$419B)
++// ============================================================================
++static void M666_RamSnoop(unsigned int A, uint8 V) {
++	uint8 bank;
++	if (!spr666.snoop((uint16)A, V, bank) || prg_lo[0] == bank) return;
++	prg_lo[0] = bank;
++	if ((prg_mode & 7) == 1 || (prg_mode & 7) == 2) MapPrgWindow(0x8000, 0x4000, prg_hi[0], prg_lo[0], 0);
++	else SyncPRG();
++}
++
++static DECLFW(M666_RamWrite) {
++	RAM[A & 0x7FF] = V;
++	M666_RamSnoop(A, V);
++}
++
++// (A byte the watch leaves keeps M666_RamWrite: it is plain RAM to it.)
++static void M666_WatchRam(void) {
++	X6502_RamWatchAt = spr666.bankVar;
++	X6502_RamWatch = M666_RamSnoop;
++	for (uint32 a = spr666.bankVar; a < 0x2000; a += 0x800) SetWriteHandler(a, a, M666_RamWrite);
++}
++
++static void M666_SpriteWrite(uint32 A, uint8 V) {
++	spr666.write((uint16)A, V, timestampbase + timestamp,
++		[](uint16 a) -> uint8 { return RAM[a & 0x7FF]; },
++		[](uint16 a) -> uint8 {
++			if (a < 0x2000) return RAM[a & 0x7FF];
++			if (a >= 0x4800 && a < 0x6000) return M666_FpgaRead(a);
++			return a >= 0x6000 ? CartBR(a) : 0;
++		},
++		[](uint16 a, uint8 v) { m666_fpga[a & 0x1FFF] = v; });
++	if (A <= 0x4191) M666_WatchRam();
++}
++
++static DECLFR(M666_RegRead) {
++	if (M666Sprites::owns((uint16)A)) {
++		bool peek = false;
++		#ifdef FCEUDEF_DEBUGGER
++		peek = fceuindbg != 0;
++		#endif
++		return spr666.readReg((uint16)A, timestampbase + timestamp, peek);
++	}
++	switch (A) {
++		case 0x4100: return prg_mode;
++		case 0x4110: return (uint8)(fpga_ai_addr & 0xFF);
++		case 0x4111: return (uint8)((fpga_ai_en ? 0x80 : 0) | (fpga_ai_stride ? 0x40 : 0) | ((fpga_ai_addr >> 8) & 0x1F));
++		case 0x4112: {
++			uint8 v = m666_fpga[fpga_ai_addr & 0x1FFF];
++			#ifdef FCEUDEF_DEBUGGER
++			if (!fceuindbg)
++			#endif
++			if (fpga_ai_en) fpga_ai_addr = (uint16)((fpga_ai_addr + (fpga_ai_stride ? 32 : 1)) & 0x1FFF);
++			return v;
++		}
++		case 0x4113: return fpga_fill_val;
++		case 0x4114: return 0x00;
++		case 0x4120: return chr_mode;
++		case 0x4121: return bg_ext_reg;
++		case 0x4122: return bg_flip_ctrl;
++		case 0x4123: return (uint8)((mmc2_ctrl & 0xF0) | ((mmc2_lat1 & 1) << 1) | (mmc2_lat0 & 1));
++		case 0x412A: case 0x412B: case 0x412C: case 0x412D:
++			return nt_ctrl[A - 0x412A];
++		case 0x412F: return split_ctrl;
++		case 0x4150: {
++			int curSl = newppu ? (newppu_get_scanline() - 1) : scanline;
++			return (curSl >= 0 && curSl < 240) ? (uint8)curSl : 0;
++		}
++		case 0x4151: {
++			int curSl = newppu ? (newppu_get_scanline() - 1) : scanline;
++			int inFrame = (curSl >= 0 && curSl < 240) && ((PPU[1] & 0x18) != 0);
++			int inHBlank = 0;
++			if (inFrame) {
++				if (newppu) {
++					inHBlank = (newppu_get_dot() >= 256);
++				} else {
++					int dot = PAL ? (((int)(timestamp * 48) - linestartts) / 15) : (((int)(timestamp * 48) - linestartts) >> 4);
++					inHBlank = (dot >= 272);
++				}
++			}
++			sl_irq_pending = 0;
++			X6502_IRQEnd(FCEU_IQEXT);
++			return (uint8)((inHBlank ? 0x80 : 0) | (inFrame ? 0x40 : 0));
++		}
++		case 0x4154:
++			return (uint8)(((timestampbase + timestamp) - sl_irq_cycle) & 0xFF);
++		case 0x4157:
++			return (uint8)((((timestampbase + timestamp) - parity_origin) & 1) << 7);
++		case 0x4160: return 0x66;
++		case 0x4161: return sl_irq_pending ? 0x80 : 0x00;
++		case 0x4162: return 0xFF; // v2 MAX: VRC6+FDS+VRC7+N163_8CH+CLEAN_EXT+5B+MMC5+ACCEL
++		case 0x4164: return (uint8)(mac_acc & 0xFF);
++		case 0x4165: return (uint8)((mac_acc >> 8) & 0xFF);
++		case 0x4166: return (uint8)(M666_MulProd() & 0xFF);
++		case 0x4167: return (uint8)((M666_MulProd() >> 8) & 0xFF);
++		case 0x4168: return (uint8)(div_q & 0xFF);
++		case 0x4169: return (uint8)((div_q >> 8) & 0xFF);
++		case 0x416A: return div_rem;
++		case 0x416B: return m666_bitrev[bitrev_in];
++		case 0x416C: {
++			uint8 out = (uint8)(lfsr_reg & 0xFF);
++			#ifdef FCEUDEF_DEBUGGER
++			if (!fceuindbg)
++			#endif
++			{
++				uint16 x = lfsr_reg;
++				uint8 nextLo = (uint8)(((x >> 8) ^ (x >> 6) ^ (x >> 5) ^ (x >> 3)) & 0xFF);
++				lfsr_reg = (uint16)(((x & 0xFF) << 8) | nextLo);
++			}
++			return out;
++		}
++		case 0x416D: return (uint8)(((uint16)(obj_pos - cam_pos) >> 8) & 0xFF);
++		case 0x416E: return (uint8)((uint16)(obj_pos - cam_pos) & 0xFF);
++		case 0x416F: {
++			uint16 diff = (uint16)(obj_pos - cam_pos);
++			uint8 hi = (uint8)(diff >> 8);
++			uint8 lo = (uint8)(diff & 0xFF);
++			int off = (hi != 0);
++			int neg = (diff & 0x8000) != 0;
++			int yhi = off || (lo >= 240);
++			return (uint8)((off ? 0x80 : 0) | (neg ? 0x40 : 0) | (yhi ? 0x20 : 0) | (!off ? 0x10 : 0) | ((diff >> 8) & 0x0F));
++		}
++		case 0x4176: return chr_px_ctrl;
++		case 0x4177: return chr_px_lo;
++		case 0x4178: return chr_px_hi;
++		case 0x4180: return GetActualPrgBytes() >= 0x7c0000 ? 0x5E : 0;
++		case 0x4181: return seq666.status();
++		case 0x41A9: return vrc6_ctrl;
++		case 0x41AA: return vrc6_vol;
++		case 0x41AB: return (uint8)((fds_en ? 0x80 : 0) | (fds_vol & 0x0F));
++		case 0x41AE: return (uint8)((vrc7_en ? 0x80 : 0) | (vrc7_vol & 0x0F));
++		case 0x41B0: return (uint8)((n163_autoinc ? 0x80 : 0) | (n163_addr & 0x7F));
++		case 0x41B1: {
++			M666_N163CatchUp();
++			uint8 a = n163_addr & 0x7F;
++			uint16 fullAddr = n163_cpu_ext_mode ? (((uint16)n163_cpu_ext_page << 7) | a) : a;
++			uint8 val = n163_ram[fullAddr];
++			#ifdef FCEUDEF_DEBUGGER
++			if (!fceuindbg)
++			#endif
++			if (n163_autoinc) n163_addr = (uint8)((n163_addr + 1) & 0x7F);
++			return val;
++		}
++		case 0x41B2: return (uint8)((n163_en ? 0x80 : 0) | (n163_classic ? 0x40 : 0) | (n163_ext_wave ? 0x20 : 0) | (n163_vol & 0x0F));
++		case 0x41B3: return s5b_sel & 0x0F;
++		case 0x41B5: return (uint8)((s5b_en ? 0x80 : 0) | (s5b_vol & 0x0F));
++		case 0x41B6: return (uint8)((n163_cpu_ext_mode ? 0x80 : 0) | ((n163_wpage_ch_sel & 7) << 4) | (n163_cpu_ext_page & 7));
++		case 0x41C3: return 0xD6;
++		case 0x41C8: return 0x6D;
++		case 0x41CE: return 0xA3;
++		case 0x41FD: return speech12.bankStatus();
++		case 0x41FE:
++            M666_Mmc5CatchUp();
++            SpeechCatchUp(timestampbase + timestamp);
++            return speech12.status();
++		case 0x41C0: return mmc5_pcm;
++		case 0x41C1: return (uint8)((mmc5_p[0].len > 0 ? 1 : 0) | (mmc5_p[1].len > 0 ? 2 : 0));
++		case 0x41C2: return (uint8)((mmc5_en ? 0x80 : 0) | (mmc5_pcm_en ? 0x40 : 0) | (mmc5_vol & 0x0F));
++	}
++	return X.DB;
++}
++
++static DECLFW(M666_RegWrite) {
++	if (M666Sprites::owns((uint16)A)) { M666_SpriteWrite(A, V); return; }
++	if (A == 0x4181) { seq666.reset(); return; }
++	if (A == 0x4180) {
++		if (V == 0x5E && GetActualPrgBytes() >= 0x7c0000 && PRGptr[0])
++			seq666.tick(PRGptr[0] + 0x400000, prg_lo[0]);
++		return;
++	}
++	if (!seqWriting) seq666.cpuWrite(A);
++    if (A == 0x41FD) {
++        speech12.setBank(V);
++        return;
++    }
++    if (A == 0x41FE) {
++        M666_Mmc5CatchUp();
++        speechClock = timestampbase + timestamp;
++        speech12.play(V);
++        return;
++    }
++    if (A >= 0x41C3 && A <= 0x41EC) {
++        M666_Mmc5CatchUp();
++        m666v3.write((uint16)A, V, mmc5_pcm_en != 0, mmc5_pcm);
++        M666_Mmc5EvalOut();
++        return;
++    }
++	switch (A) {
++		case 0x4100: prg_mode = V; SyncPRG(); return;
++		case 0x4106: case 0x4107: ram_hi[A - 0x4106] = V; SyncPRG(); return;
++		case 0x4110: fpga_ai_addr = (uint16)((fpga_ai_addr & 0x1F00) | V); return;
++		case 0x4111:
++			fpga_ai_en = (V & 0x80) != 0;
++			fpga_ai_stride = (V & 0x40) != 0;
++			fpga_ai_addr = (uint16)((fpga_ai_addr & 0x00FF) | ((uint16)(V & 0x1F) << 8));
++			return;
++		case 0x4112:
++			FCEUPPU_LineUpdate();
++			m666_fpga[fpga_ai_addr & 0x1FFF] = V;
++			if (fpga_ai_en) fpga_ai_addr = (uint16)((fpga_ai_addr + (fpga_ai_stride ? 32 : 1)) & 0x1FFF);
++			return;
++		case 0x4113: fpga_fill_val = V; return;
++		case 0x4114: {
++			FCEUPPU_LineUpdate();
++			int cnt = (V == 0) ? 1024 : (int)V * 4;
++			for (int k = 0; k < cnt; k++) {
++				m666_fpga[fpga_ai_addr & 0x1FFF] = fpga_fill_val;
++				fpga_ai_addr = (uint16)((fpga_ai_addr + (fpga_ai_stride ? 32 : 1)) & 0x1FFF);
++			}
++			return;
++		}
++		case 0x4116: case 0x4117: ram_lo[A - 0x4116] = V; SyncPRG(); return;
++		case 0x4115: fpga_bank = V & 1; return;
++
++		case 0x4108: case 0x4109: case 0x410A: case 0x410B:
++		case 0x410C: case 0x410D: case 0x410E: case 0x410F:
++			prg_hi[A - 0x4108] = V; SyncPRG(); return;
++		case 0x4118: case 0x4119: case 0x411A: case 0x411B:
++		case 0x411C: case 0x411D: case 0x411E: case 0x411F:
++			prg_lo[A - 0x4118] = V; SyncPRG(); return;
++
++		case 0x4120:
++			FCEUPPU_LineUpdate();
++			chr_mode = V;
++			SyncCHR();
++			return;
++		case 0x4121: FCEUPPU_LineUpdate(); bg_ext_reg = V; return;
++		case 0x4122: FCEUPPU_LineUpdate(); bg_flip_ctrl = V; return;
++		case 0x4123:
++			FCEUPPU_LineUpdate();
++			mmc2_ctrl = V;
++			if ((V & 0x80) == 0) mmc2_lat0 = 0;
++			if ((V & 0x40) == 0) mmc2_lat1 = 0;
++			SyncCHR();
++			return;
++		case 0x4124: FCEUPPU_LineUpdate(); fill_tile = V; return;
++		case 0x4125: FCEUPPU_LineUpdate(); fill_attr = V & 3; return;
++
++		case 0x4126: case 0x4127: case 0x4128: case 0x4129:
++			nt_bank[A - 0x4126] = V; SyncNT(); return;
++		case 0x412A: case 0x412B: case 0x412C: case 0x412D:
++			nt_ctrl[A - 0x412A] = V; SyncNT(); return;
++
++		case 0x412E: FCEUPPU_LineUpdate(); split_bank = V; return;
++		case 0x412F: FCEUPPU_LineUpdate(); split_ctrl = V; return;
++
++		case 0x4150: sl_latch = V; return;
++		case 0x4151: sl_irq_en = 1; return;
++		case 0x4152:
++			sl_irq_en = 0;
++			sl_irq_pending = 0;
++			X6502_IRQEnd(FCEU_IQEXT);
++			return;
++		case 0x4153:
++			sl_offset = (V == 0) ? 1 : (V > 170 ? 170 : V);
++			return;
++		case 0x4157:
++			parity_origin = timestampbase + timestamp;
++			return;
++		case 0x4158: prg8e_hi_stage = V; return;
++		case 0x4159: prg_hi[6] = prg8e_hi_stage; prg_lo[6] = V; SyncPRG(); return;
++
++		case 0x4164: mul_a = V; return;
++		case 0x4165: mul_b = V; return;
++		case 0x4166:
++			mul_signed = (V & 0x01) != 0;
++			if (V & 0x04) mac_acc = 0;
++			else if (V & 0x02) mac_acc = (uint16)(mac_acc + M666_MulProd());
++			return;
++		case 0x4168: div_num = (uint16)((div_num & 0xFF00) | V); return;
++		case 0x4169: div_num = (uint16)((div_num & 0x00FF) | ((uint16)V << 8)); return;
++		case 0x416A:
++			div_den = V;
++			if (V == 0) { div_q = 0xFFFF; div_rem = 0; }
++			else { div_q = (uint16)(div_num / V); div_rem = (uint8)(div_num % V); }
++			return;
++		case 0x416B: bitrev_in = V; return;
++		case 0x416C: cam_pos = (uint16)((cam_pos & 0xFF00) | V); return;
++		case 0x416D: cam_pos = (uint16)((cam_pos & 0x00FF) | ((uint16)V << 8)); return;
++		case 0x416E: obj_pos = (uint16)((obj_pos & 0xFF00) | V); return;
++		case 0x416F: obj_pos = (uint16)((obj_pos & 0x00FF) | ((uint16)V << 8)); return;
++
++		case 0x4170: FCEUPPU_LineUpdate(); split_x0 = V & 0x1F; return;
++		case 0x4171: FCEUPPU_LineUpdate(); split_x1 = V & 0x1F; return;
++		case 0x4172: FCEUPPU_LineUpdate(); split_y0 = V; return;
++		case 0x4173: FCEUPPU_LineUpdate(); split_y1 = V; return;
++		case 0x4174: FCEUPPU_LineUpdate(); split_sx = V & 0x1F; return;
++		case 0x4175: FCEUPPU_LineUpdate(); split_sy = V; return;
++		case 0x4176: FCEUPPU_LineUpdate(); chr_px_ctrl = V; return;
++		case 0x4177: FCEUPPU_LineUpdate(); chr_px_lo = V; return;
++		case 0x4178: FCEUPPU_LineUpdate(); chr_px_hi = V; return;
++
++		case 0x41A0: case 0x41A1: case 0x41A2:
++			M666_Vrc6CatchUp();
++			vrc6_p1[A - 0x41A0] = V;
++			return;
++		case 0x41A3: case 0x41A4: case 0x41A5:
++			M666_Vrc6CatchUp();
++			vrc6_p2[A - 0x41A3] = V;
++			return;
++		case 0x41A6: case 0x41A7: case 0x41A8:
++			M666_Vrc6CatchUp();
++			vrc6_saw[A - 0x41A6] = V;
++			return;
++		case 0x41A9:
++			M666_Vrc6CatchUp();
++			vrc6_ctrl = V & 7;
++			return;
++		case 0x41AA:
++			M666_Vrc6CatchUp();
++			vrc6_vol = V & 0x0F;
++			return;
++		case 0x41AB:
++			M666_FdsCatchUp();
++			fds_en = (V & 0x80) != 0;
++			fds_vol = V & 0x0F;
++			return;
++		case 0x41AC:
++			vrc7_reg = V;
++			return;
++		case 0x41AD:
++			M666_Vrc7CatchUpLQ();
++			if (m666_opll) OPLL_writeReg(m666_opll, vrc7_reg, V);
++			return;
++		case 0x41AE:
++			M666_Vrc7CatchUpLQ();
++			vrc7_en = (V & 0x80) != 0;
++			vrc7_vol = V & 0x0F;
++			return;
++		case 0x41B0:
++			n163_autoinc = (V & 0x80) != 0;
++			n163_addr = V & 0x7F;
++			return;
++		case 0x41B1: {
++			M666_N163CatchUp();
++			uint8 a = n163_addr & 0x7F;
++			uint16 fullAddr = n163_cpu_ext_mode ? (((uint16)n163_cpu_ext_page << 7) | a) : a;
++			n163_ram[fullAddr] = V;
++			if ((!n163_cpu_ext_mode || n163_cpu_ext_page == 0) && (a & 0x40) != 0) {
++				uint8 reg = a & 7;
++				if (reg == 1 || reg == 3 || reg == 5) {
++					n163_subphase[(a >> 3) & 7] = 0;
++				}
++			}
++			if (n163_autoinc) n163_addr = (uint8)((n163_addr + 1) & 0x7F);
++			return;
++		}
++		case 0x41B2:
++			M666_N163CatchUp();
++			n163_en = (V & 0x80) != 0;
++			n163_classic = (V & 0x40) != 0;
++			n163_ext_wave = (V & 0x20) != 0;
++			n163_vol = V & 0x0F;
++			return;
++		case 0x41B3: s5b_sel = V & 0x0F; return;
++		case 0x41B4: {
++			M666_S5bCatchUp();
++			uint8 r = s5b_sel & 0x0F;
++			if (r <= 13) s5b_regs[r] = V;
++			if (r == 13) {
++				s5b_eshape = V & 0x0F;
++				s5b_ecnt = 0; s5b_estep = 0; s5b_ehold = 0; s5b_eatt = (V & 0x04) != 0;
++			}
++			M666_S5bEvalOut();
++			return;
++		}
++		case 0x41B5:
++			M666_S5bCatchUp();
++			s5b_en = (V & 0x80) != 0;
++			s5b_vol = V & 0x0F;
++			return;
++		case 0x41B6:
++			M666_N163CatchUp();
++			n163_cpu_ext_mode = (V & 0x80) != 0;
++			n163_wpage_ch_sel = (V >> 4) & 7;
++			n163_cpu_ext_page = V & 7;
++			if (V & 0x08) n163_ch_wpage[n163_wpage_ch_sel] = n163_cpu_ext_page;
++			return;
++		case 0x41B8: case 0x41B9: case 0x41BA: case 0x41BB:
++		case 0x41BC: case 0x41BD: case 0x41BE: case 0x41BF: {
++			M666_Mmc5CatchUp();
++			M666Mmc5Pulse *ch = &mmc5_p[A >= 0x41BC ? 1 : 0];
++			uint8 reg = A & 3;
++			if (reg == 0) {
++				ch->duty = (V >> 6) & 3; ch->halt = (V & 0x20) != 0;
++				ch->cvol = (V & 0x10) != 0; ch->vparam = V & 0x0F;
++			} else if (reg == 2) {
++				ch->period = (uint16)((ch->period & 0x700) | V);
++			} else if (reg == 3) {
++				ch->period = (uint16)((ch->period & 0x0FF) | ((uint16)(V & 7) << 8));
++				if (ch->en) ch->len = m666_mmc5_len[(V >> 3) & 0x1F];
++				ch->step = 0; ch->estart = 1;
++			}
++			M666_Mmc5EvalOut();
++			return;
++		}
++		case 0x41C0:
++			M666_Mmc5CatchUp();
++			m666v3.write(0x41c0,V,mmc5_pcm_en != 0,mmc5_pcm);
++			M666_Mmc5EvalOut();
++			return;
++		case 0x41C1:
++			M666_Mmc5CatchUp();
++			mmc5_p[0].en = (V & 1) != 0; mmc5_p[1].en = (V & 2) != 0;
++			if (!mmc5_p[0].en) mmc5_p[0].len = 0;
++			if (!mmc5_p[1].en) mmc5_p[1].len = 0;
++			M666_Mmc5EvalOut();
++			return;
++		case 0x41C2:
++			M666_Mmc5CatchUp();
++			mmc5_en = (V & 0x80) != 0;
++			mmc5_pcm_en = (V & 0x40) != 0;
++			if (!mmc5_pcm_en) m666v3.mute(mmc5_pcm);
++			mmc5_vol = V & 0x0F;
++			return;
++	}
++
++	if (A >= 0x4138 && A <= 0x413B) {
++		mmc2_hi[A - 0x4138] = V;
++		SyncCHR();
++	} else if (A >= 0x4148 && A <= 0x414B) {
++		mmc2_lo[A - 0x4148] = V;
++		SyncCHR();
++	} else if (A >= 0x4130 && A <= 0x413F) {
++		chr_hi[A - 0x4130] = V;
++		SyncCHR();
++	} else if (A >= 0x4140 && A <= 0x414F) {
++		chr_lo[A - 0x4140] = V;
++		SyncCHR();
++	}
++}
++
++static DECLFW(M666_HighWrite) {
++	if (A == 0xF800) {
++		n163_autoinc = (V & 0x80) != 0;
++		n163_addr = V & 0x7F;
++		return;
++	}
++	if (A == 0xC000) {
++		s5b_sel = V & 0x0F;
++		return;
++	}
++	if (A == 0xE000) {
++		M666_S5bCatchUp();
++		uint8 r = s5b_sel & 0x0F;
++		if (r <= 13) s5b_regs[r] = V;
++		if (r == 13) {
++			s5b_eshape = V & 0x0F;
++			s5b_ecnt = 0; s5b_estep = 0; s5b_ehold = 0; s5b_eatt = (V & 0x04) != 0;
++		}
++		M666_S5bEvalOut();
++		return;
++	}
++	if (A == 0x9010) {
++		vrc7_reg = V;
++		return;
++	}
++	if (A == 0x9030) {
++		M666_Vrc7CatchUpLQ();
++		if (m666_opll) OPLL_writeReg(m666_opll, vrc7_reg, V);
++		return;
++	}
++	if (A >= 0x9000 && A <= 0xB002 && (A & 0x0FFC) == 0 && (A & 3) <= 2) {
++		M666_Vrc6CatchUp();
++		uint8 r = A & 3;
++		switch (A & 0xF000) {
++			case 0x9000: vrc6_p1[r] = V; break;
++			case 0xA000: vrc6_p2[r] = V; break;
++			case 0xB000: vrc6_saw[r] = V; break;
++		}
++		return;
++	}
++	// If PRG-RAM / FPGA-RAM is mapped into $8000-$FFFF, honor writes
++	CartBW(A, V);
++}
++
++// ============================================================================
++// Power / Reset / Close / StateRestore / Init
++// ============================================================================
++static void M666_SequencerClock(int cycles) {
++	if (!seq666.duration) return;
++	seqWriting = true;
++	seq666.advance(cycles, [](uint16 a, uint8 v) {
++		if (a < 0x4100) M666_FdsWrite(a, v);
++		else M666_RegWrite(a, v);
++	});
++	seqWriting = false;
++}
++
++static void M666_ResetState(void) {
++	seq666.reset();
++	spr666.reset();
++	X6502_RamWatch = NULL;
++	MapIRQHook = M666_SequencerClock;
++	prg_mode = 0;
++	memset(prg_hi, 0, sizeof(prg_hi));
++	memset(prg_lo, 0, sizeof(prg_lo));
++	prg_lo[4] = 2;
++	prg_lo[6] = 3;
++	ram_hi[0] = 0; ram_lo[0] = 0;
++	ram_hi[1] = 0; ram_lo[1] = 1;
++	fpga_bank = 0;
++
++	chr_mode = 0;
++	memset(chr_hi, 0, sizeof(chr_hi));
++	for (int i = 0; i < 16; i++) chr_lo[i] = (uint8)i;
++
++	bg_ext_reg = 0;
++	bg_flip_ctrl = 0;
++	chr_px_ctrl = 0;
++	chr_px_lo = 0;
++	chr_px_hi = 0;
++	fill_tile = 0;
++	fill_attr = 0;
++
++	fpga_ai_addr = 0; fpga_ai_en = 0; fpga_ai_stride = 0; fpga_fill_val = 0;
++	mmc2_ctrl = 0; mmc2_lat0 = 0; mmc2_lat1 = 0;
++	memset(mmc2_hi, 0, sizeof(mmc2_hi)); memset(mmc2_lo, 0, sizeof(mmc2_lo));
++	prg8e_hi_stage = 0;
++	mul_a = 0; mul_b = 0; mul_signed = 0; mac_acc = 0;
++	div_num = 0; div_den = 1; div_q = 0; div_rem = 0;
++	bitrev_in = 0; lfsr_reg = 0xACE1; cam_pos = 0; obj_pos = 0;
++
++	if (m666_default_mirror == 1) {
++		nt_bank[0] = 0; nt_bank[1] = 1; nt_bank[2] = 0; nt_bank[3] = 1;
++	} else {
++		nt_bank[0] = 0; nt_bank[1] = 0; nt_bank[2] = 1; nt_bank[3] = 1;
++	}
++	memset(nt_ctrl, 0, sizeof(nt_ctrl));
++
++	split_bank = 0;
++	split_ctrl = 0x80;
++	split_x0 = 0; split_x1 = 31;
++	split_y0 = 0; split_y1 = 0;
++	split_sx = 0; split_sy = 0;
++
++	sl_latch = 0;
++	sl_offset = 0x87;
++	sl_irq_en = 0;
++	sl_irq_pending = 0;
++	sl_irq_cycle = 0;
++	parity_origin = 0;
++	X6502_IRQEnd(FCEU_IQEXT);
++
++	M666_InitAudio();
++	SyncAll();
++}
++
++static void M666_Power(void) {
++	memset(m666_fpga, 0, 8192);
++	if (m666_chrram && m666_chrram_size) {
++		memset(m666_chrram, 0, m666_chrram_size);
++	}
++
++	M666Hack = 1;
++	M666_ResetState();
++
++	// FDS audio ($4023, $4040-$408A, $4090-$4097)
++	SetWriteHandler(0x4023, 0x4023, M666_FdsWrite);
++	SetReadHandler(0x4040, 0x407F, M666_FdsRead);
++	SetWriteHandler(0x4040, 0x408A, M666_FdsWrite);
++	SetReadHandler(0x4090, 0x4097, M666_FdsRead);
++
++	// Mapper 666 v2 control registers ($4100-$41C2)
++	SetReadHandler(0x4100, 0x41EC, M666_RegRead);
++	SetWriteHandler(0x4100, 0x41EC, M666_RegWrite);
++	SetReadHandler(0x41FD, 0x41FE, M666_RegRead);
++	SetWriteHandler(0x41FD, 0x41FE, M666_RegWrite);
++	PPU_hook = M666_PpuHook;
++
++	// Dual-port FPGA-RAM ($4800-$5FFF)
++	SetReadHandler(0x4800, 0x5FFF, M666_FpgaRead);
++	SetWriteHandler(0x4800, 0x5FFF, M666_FpgaWrite);
++
++	// Banked PRG-ROM / Battery SRAM / FPGA-RAM ($6000-$FFFF) + VRC6/VRC7 mirrors
++	SetReadHandler(0x6000, 0xFFF9, CartBR);
++	SetReadHandler(0xFFFA, 0xFFFB, M666_NmiVectorRead);
++	SetReadHandler(0xFFFC, 0xFFFF, CartBR);
++	SetWriteHandler(0x6000, 0x7FFF, CartBW);
++	SetWriteHandler(0x8000, 0xFFFF, M666_HighWrite);
++
++	FCEU_CheatAddRAM(m666_wram_size >> 10, 0x6000, m666_wram);
++}
++
++static void M666_Reset(void) {
++	M666_ResetState();
++}
++
++static void M666_Close(void) {
++	if (MapIRQHook == M666_SequencerClock) MapIRQHook = nullptr;
++	X6502_RamWatch = NULL;
++	GameExpSound.MixSignedHi = nullptr;
++	speech12.attach(nullptr, 0);
++	M666Hack = 0;
++	M666_SoundKill();
++	if (m666_wram) {
++		FCEU_gfree(m666_wram);
++		m666_wram = NULL;
++	}
++	if (m666_fpga) {
++		FCEU_gfree(m666_fpga);
++		m666_fpga = NULL;
++	}
++	if (m666_chrram) {
++		FCEU_gfree(m666_chrram);
++		m666_chrram = NULL;
++	}
++}
++
++static void M666_StateRestore(int version) {
++	(void)version;
++	M666Hack = 1;
++	SyncAll();
++	M666_WatchRam();
++	M666_SoundRChange();
++}
++
++void Mapper666_Init(CartInfo *info) {
++	m666_default_mirror = info->mirror & 1;
++
++	m666_wram_size = info->wram_size + info->battery_wram_size;
++	if (m666_wram_size < 8192) m666_wram_size = 8192;
++	m666_wram = (uint8*)FCEU_gmalloc(m666_wram_size);
++	SetupCartPRGMapping(0x10, m666_wram, m666_wram_size, 1);
++	AddExState(m666_wram, m666_wram_size, 0, "WRAM");
++	if (info->battery) {
++		info->addSaveGameBuf(m666_wram, m666_wram_size);
++	}
++
++	m666_fpga = (uint8*)FCEU_gmalloc(8192);
++	SetupCartPRGMapping(0x11, m666_fpga, 8192, 1);
++	SetupCartCHRMapping(0x11, m666_fpga, 8192, 1);
++	AddExState(m666_fpga, 8192, 0, "FPGA");
++
++	m666_chrram_size = info->vram_size + info->battery_vram_size;
++	if (m666_chrram_size > 0) {
++		m666_chrram = (uint8*)FCEU_gmalloc(m666_chrram_size);
++		SetupCartCHRMapping(0x10, m666_chrram, m666_chrram_size, 1);
++		AddExState(m666_chrram, m666_chrram_size, 0, "CRAM");
++	}
++
++	info->Power = M666_Power;
++	info->Reset = M666_Reset;
++	info->Close = M666_Close;
++	GameStateRestore = M666_StateRestore;
++
++	AddExState(M666_StateRegs, ~0, 0, 0);
++}
+diff --git a/src/cart.cpp b/src/cart.cpp
+index 73b5d57e..85ec229d 100644
+--- a/src/cart.cpp
++++ b/src/cart.cpp
+@@ -536,8 +536,10 @@ void FCEU_GeniePower(void) {
+ }
+ 
+ 
++uint8 *m666_sram=0; uint32 m666_sram_len=0;
+ void FCEU_SaveGameSave(CartInfo *LocalHWInfo)
+-{
++{
++	return; // libretro: la partida la guarda RetroArch (.srm)
+ 	if (LocalHWInfo->battery && !LocalHWInfo->SaveGame.empty())
+ 	{
+ 		FILE *sp;
+@@ -566,7 +568,8 @@ void FCEU_SaveGameSave(CartInfo *LocalHWInfo)
+ int disableBatteryLoading = 0;
+ 
+ void FCEU_LoadGameSave(CartInfo *LocalHWInfo)
+-{
++{
++	if(LocalHWInfo->battery && !LocalHWInfo->SaveGame.empty()){ m666_sram=LocalHWInfo->SaveGame[0].bufptr; m666_sram_len=LocalHWInfo->SaveGame[0].buflen; }
+ 	if (LocalHWInfo->battery && !LocalHWInfo->SaveGame.empty() && !disableBatteryLoading)
+ 	{
+ 		FILE *sp;
+diff --git a/src/ines.cpp b/src/ines.cpp
+index 43f8d93c..f4548b39 100644
+--- a/src/ines.cpp
++++ b/src/ines.cpp
+@@ -57,8 +57,8 @@ static CartInfo iNESCart;
+ 
+ // Sizes of the PRG and CHR data carried by the loaded image. The ROM and VROM
+ // buffers are larger when these are not powers of 2.
+-static uint32 iNESPRGBytes = 0;
+-static uint32 iNESCHRBytes = 0;
++uint32 iNESPRGBytes = 0;
++uint32 iNESCHRBytes = 0;
+ 
+ uint8 Mirroring = 0;
+ uint8 MirroringAs2bits = 0;
+@@ -806,6 +806,7 @@ BMAPPINGLocal bmap[] = {
+ 	{"Impact Soft IM1",		471, Mapper471_Init },
+ 
+ 	{"KONAMI QTAi Board",	547, QTAi_Init },
++	{"RC666 (SotN V/H-Flip + VRC6/FDS/VRC7)", 666, Mapper666_Init },
+ 
+ 	{"",					0, NULL}
+ };
+diff --git a/src/ines.h b/src/ines.h
+index c64f44aa..49bed4c6 100644
+--- a/src/ines.h
++++ b/src/ines.h
+@@ -45,6 +45,8 @@ extern uint8 *VROM;
+ extern uint8 *MiscROM;
+ extern uint32 VROM_size;
+ extern uint32 ROM_size;
++extern uint32 iNESPRGBytes;
++extern uint32 iNESCHRBytes;
+ extern uint32 MiscROM_size;
+ extern uint8 *ExtraNTARAM;
+ extern uint8 **VPageR;
+@@ -283,6 +285,7 @@ void Mapper406_Init(CartInfo *);
+ void Mapper413_Init(CartInfo *);
+ void Mapper451_Init(CartInfo *);
+ void Mapper471_Init(CartInfo *);
++void Mapper666_Init(CartInfo *);
+ 
+ void INX_007T_Init(CartInfo* info);
+ void GN45_Init(CartInfo *info); /* previously mapper 205 */
+diff --git a/src/input.cpp b/src/input.cpp
+index 41ce268a..55431a78 100644
+--- a/src/input.cpp
++++ b/src/input.cpp
+@@ -350,13 +350,13 @@ static void UpdateSNES(int w, void *data, int arg)
+ 	//LUA NOT SUPPORTED YET
+ 	if(w==0)
+ 	{
+-		snesjoy[0]= ((uint32 *)joyports[0].ptr)[0];
+-		snesjoy[2]= ((uint32 *)joyports[0].ptr)[2];
++		snesjoy[0]= ((uint32 *)data)[0];
++		snesjoy[2]= ((uint32 *)data)[2];
+ 	}
+ 	else
+ 	{
+-		snesjoy[1] = ((uint32 *)joyports[0].ptr)[1];
+-		snesjoy[3] = ((uint32 *)joyports[0].ptr)[3];
++		snesjoy[1]= ((uint32 *)data)[1];
++		snesjoy[3]= ((uint32 *)data)[3];
+ 	}
+ 
+ }
+diff --git a/src/ppu.cpp b/src/ppu.cpp
+index ce84a9df..6dcaa125 100644
+--- a/src/ppu.cpp
++++ b/src/ppu.cpp
+@@ -347,6 +347,8 @@ int QTAIHack = 0;
+ uint8 QTAINTRAM[2048];
+ uint8 qtaintramreg;
+ 
++int M666Hack = 0;
++
+ uint8 VRAMBuffer = 0, PPUGenLatch = 0;
+ uint8 *vnapage[4];
+ uint8 PPUNTARAM = 0;
+@@ -1199,6 +1201,13 @@ static void RefreshLine(int lastpixel) {
+ 		}
+ 	}
+ 	#undef PPUT_MMC5
++	else if (M666Hack && geniestage != 1) {
++		#define PPUT_M666
++		for (X1 = firsttile; X1 < lasttile; X1++) {
++			#include "pputile.inc"
++		}
++		#undef PPUT_M666
++	}
+ 	else if (PPU_hook) {
+ 		norecurse = 1;
+ 		#define PPUT_HOOK
+@@ -1325,7 +1334,14 @@ static void DoLine(void) {
+ 
+ 	if (MMC5Hack) MMC5_hb(scanline);
+ 
+-	X6502_Run(256);
++	int m666IrqDot = (M666Hack && (ScreenON || SpriteON)) ? M666_GetIrqDotForScanline(scanline) : -1;
++	if (m666IrqDot >= 0 && m666IrqDot < 256) {
++		if (m666IrqDot > 0) X6502_Run(m666IrqDot);
++		M666_FireIrq();
++		X6502_Run(256 - m666IrqDot);
++	} else {
++		X6502_Run(256);
++	}
+ 	EndRL();
+ 
+ 	if (!renderbg) {// User asked to not display background data.
+@@ -1371,7 +1387,16 @@ static void DoLine(void) {
+ 	if (ScreenON || SpriteON)
+ 		FetchSpriteData();
+ 
+-	if (GameHBIRQHook && (ScreenON || SpriteON) && ((PPU[0] & 0x38) != 0x18)) {
++	if (m666IrqDot >= 256) {
++		X6502_Run(6);
++		Fixit2();
++		int rem = m666IrqDot - 262;
++		if (rem < 0) rem = 0;
++		if (rem > 63) rem = 63;
++		if (rem > 0) X6502_Run(rem);
++		M666_FireIrq();
++		X6502_Run(85 - 16 - 6 - rem);
++	} else if (GameHBIRQHook && (ScreenON || SpriteON) && ((PPU[0] & 0x38) != 0x18)) {
+ 		X6502_Run(6);
+ 		Fixit2();
+ 		X6502_Run(4);
+@@ -1474,6 +1499,8 @@ static void FetchSpriteData(void) {
+ 					if (SpriteON)
+ 						RENDER_LOGP(C + 8);
+ 					dst.ca[1] = C[8];
++					if (M666Hack)
++						M666_TransformSprTile(vadr, &dst.ca[0], &dst.ca[1]);
+ 					dst.x = spr->x;
+ 					dst.atr = spr->atr;
+ 
+@@ -1530,6 +1557,8 @@ static void FetchSpriteData(void) {
+ 					if (SpriteON)
+ 						RENDER_LOGP(C + 8);
+ 					dst.ca[1] = C[8];
++					if (M666Hack)
++						M666_TransformSprTile(vadr, &dst.ca[0], &dst.ca[1]);
+ 					dst.x = spr->x;
+ 					dst.atr = spr->atr;
+ 
+@@ -1716,6 +1745,7 @@ void FCEUPPU_Init(void) {
+ 
+ void PPU_ResetHooks() {
+ 	FFCEUX_PPURead = FFCEUX_PPURead_Default;
++	M666Hack = 0;
+ }
+ 
+ void FCEUPPU_Reset(void) {
+@@ -2008,8 +2038,10 @@ struct BGData {
+ 		uint8 nt, pecnt, at, pt[2], qtnt;
+ 		uint8 ppu1[8];
+ 
+-		INLINE void Read() {
++		INLINE void Read(int m666_sl = -1, int m666_col = 0) {
+ 			NTRefreshAddr = RefreshAddr = ppur.get_ntread();
++			uint32 m666_ntAddr = RefreshAddr;
++			uint32 m666_vofs = ((PPU[0] & 0x10) << 8) | ppur.fv;
+ 			if (PEC586Hack)
+ 				ppur.s = (RefreshAddr & 0x200) >> 9;
+ 			else if (QTAIHack) {
+@@ -2047,7 +2079,21 @@ struct BGData {
+ 
+ 			ppur.par = nt;
+ 			RefreshAddr = ppur.get_ptread();
+-			if (PEC586Hack) {
++			if (M666Hack) {
++				uint8 m666_p0, m666_p1, m666_at;
++				M666_FetchBgTile(m666_sl, m666_col, m666_ntAddr, m666_vofs, &m666_p0, &m666_p1, &m666_at);
++				at = m666_at << 2;
++				pt[0] = m666_p0;
++				ppu1[4] = PPU[1];
++				runppu(1);
++				ppu1[5] = PPU[1];
++				runppu(1);
++				pt[1] = m666_p1;
++				ppu1[6] = PPU[1];
++				runppu(1);
++				ppu1[7] = PPU[1];
++				runppu(1);
++			} else if (PEC586Hack) {
+ 				pt[0] = CALL_PPUREAD(RefreshAddr | pecnt);
+ 				ppu1[4] = PPU[1];
+ 				runppu(1);
+@@ -2214,8 +2260,14 @@ int FCEUX_PPU_Loop(int skip) {
+ 			//the main scanline rendering loop:
+ 			//32 times, we will fetch a tile and then render 8 pixels.
+ 			//two of those tiles were read in the last scanline.
++			int m666NewDot = (M666Hack && PPUON && sl != 0 && sl < 241) ? M666_GetIrqDotForScanline(yp) : -1;
++			int m666NewFired = 0;
+ 			for (int xt = 0; xt < 32; xt++) {
+-				bgdata.main[xt + 2].Read();
++				if (m666NewDot >= 0 && !m666NewFired && xt * 8 >= m666NewDot) {
++					M666_FireIrq();
++					m666NewFired = 1;
++				}
++				bgdata.main[xt + 2].Read(yp, xt + 2);
+ 
+ 				const uint8 blank = (gNoBGFillColor == 0xFF) ? READPAL(0) : gNoBGFillColor;
+ 
+@@ -2454,6 +2506,10 @@ int FCEUX_PPU_Loop(int skip) {
+ 				//blind attempt to replicate old ppu functionality
+ 				if(s == 2 && PPUON)
+ 				{
++					if (m666NewDot >= 0 && !m666NewFired) {
++						M666_FireIrq();
++						m666NewFired = 1;
++					}
+ 					if (GameHBIRQHook2) {
+ 						GameHBIRQHook2();
+ 					}
+@@ -2474,6 +2530,8 @@ int FCEUX_PPU_Loop(int skip) {
+ 					RENDER_LOG(RefreshAddr);
+ 				oam[5] = CALL_PPUREAD(RefreshAddr);
+ 				if (realSprite) runppu(kFetchTime);
++				if (M666Hack)
++					M666_TransformSprTile(patternAddress, &oam[4], &oam[5]);
+ 
+ 				//hflip
+ 				if (!(oam[2] & 0x40)) {
+@@ -2486,7 +2544,7 @@ int FCEUX_PPU_Loop(int skip) {
+ 
+ 			//fetch BG: two tiles for next line
+ 			for (int xt = 0; xt < 2; xt++)
+-				bgdata.main[xt].Read();
++				bgdata.main[xt].Read(yp + 1, xt);
+ 
+ 			//I'm unclear of the reason why this particular access to memory is made.
+ 			//The nametable address that is accessed 2 times in a row here, is also the
+diff --git a/src/ppu.h b/src/ppu.h
+index 4555264d..a48ed8c5 100644
+--- a/src/ppu.h
++++ b/src/ppu.h
+@@ -52,3 +52,10 @@ extern PPUPHASE ppuphase;
+ extern unsigned char *cdloggervdata;
+ extern unsigned int cdloggerVideoDataSize;
+ extern volatile int rendercount, vromreadcount, undefinedvromcount;
++
++extern int M666Hack;
++extern int linestartts;
++void M666_FetchBgTile(int sl, int screenX, uint32 refreshAddr, uint32 vofs, uint8 *p0, uint8 *p1, uint8 *attr);
++void M666_TransformSprTile(uint32 vadr, uint8 *p0, uint8 *p1);
++int  M666_GetIrqDotForScanline(int sl);
++void M666_FireIrq(void);
+diff --git a/src/pputile.inc b/src/pputile.inc
+index af4299b5..3f06a714 100644
+--- a/src/pputile.inc
++++ b/src/pputile.inc
+@@ -1,147 +1,159 @@
+-uint8 *C;
+-uint8 cc;
+-uint32 vadr;
+-#ifdef PPU_VRC5FETCH
+-uint8 tmpd;
+-#endif
+-
+-#ifndef PPUT_MMC5SP
+-	FCEU_MAYBE_UNUSED uint8 zz;
+-#else
+-	uint8 xs, ys;
+-	xs = X1;
+-	ys = ((scanline >> 3) + MMC5HackSPScroll) & 0x1F;
+-	if (ys >= 0x1E) ys -= 0x1E;
+-#endif
+-
+-if (X1 >= 2) {
+-	uint8 *S = PALRAM;
+-	uint32 pixdata;
+-
+-	pixdata = ppulut1[(pshift[0] >> (8 - XOffset)) & 0xFF] | ppulut2[(pshift[1] >> (8 - XOffset)) & 0xFF];
+-
+-	pixdata |= ppulut3[XOffset | (atlatch << 3)];
+-
+-	P[0] = S[pixdata & 0xF];
+-	pixdata >>= 4;
+-	P[1] = S[pixdata & 0xF];
+-	pixdata >>= 4;
+-	P[2] = S[pixdata & 0xF];
+-	pixdata >>= 4;
+-	P[3] = S[pixdata & 0xF];
+-	pixdata >>= 4;
+-	P[4] = S[pixdata & 0xF];
+-	pixdata >>= 4;
+-	P[5] = S[pixdata & 0xF];
+-	pixdata >>= 4;
+-	P[6] = S[pixdata & 0xF];
+-	pixdata >>= 4;
+-	P[7] = S[pixdata & 0xF];
+-	P += 8;
+-}
+-
+-#ifdef PPUT_MMC5SP
+-	vadr = (MMC5HackExNTARAMPtr[xs | (ys << 5)] << 4) + (vofs & 7);
+-#else
+-	zz = RefreshAddr & 0x1F;
+-	C = vnapage[(RefreshAddr >> 10) & 3];
+-#ifdef PPU_VRC5FETCH
+-	tmpd = QTAINTRAM[((((RefreshAddr >> 10) & 3) >> ((qtaintramreg >> 1)) & 1) << 10) | (RefreshAddr & 0x3FF)];
+-	vofs = ((tmpd & 0x3F) << 12) | ((RefreshAddr >> 12) & 7);	// recalculate VROM offset 
+-#endif
+-	vadr = (C[RefreshAddr & 0x3ff] << 4) + vofs;				// Fetch name table byte.
+-#endif
+-
+-#ifdef PPUT_HOOK
+-	PPU_hook(0x2000 | (RefreshAddr & 0xfff));
+-#endif
+-
+-#ifdef PPUT_MMC5SP
+-	cc = MMC5HackExNTARAMPtr[0x3c0 + (xs >> 2) + ((ys & 0x1C) << 1)];
+-	cc = ((cc >> ((xs & 2) + ((ys & 0x2) << 1))) & 3);
+-#else
+-	#ifdef PPUT_MMC5CHR1
+-		cc = (MMC5HackExNTARAMPtr[RefreshAddr & 0x3ff] & 0xC0) >> 6;
+-	#else
+-		cc = C[0x3c0 + (zz >> 2) + ((RefreshAddr & 0x380) >> 4)];	// Fetch attribute table byte.
+-		cc = ((cc >> ((zz & 2) + ((RefreshAddr & 0x40) >> 4))) & 3);
+-	#endif
+-#endif
+-
+-atlatch >>= 2;
+-atlatch |= cc << 2;
+-
+-pshift[0] <<= 8;
+-pshift[1] <<= 8;
+-
+-#ifdef PPUT_MMC5SP
+-	C = MMC5HackVROMPTR + vadr;
+-	C += ((MMC5HackSPPage & 0x3f & MMC5HackVROMMask) << 12);
+-#else
+-	#ifdef PPUT_MMC5CHR1
+-		C = MMC5HackVROMPTR;
+-		C += (((MMC5HackExNTARAMPtr[RefreshAddr & 0x3ff]) & 0x3f & MMC5HackVROMMask) << 12) + (vadr & 0xfff);
+-		C += (MMC50x5130 & 0x3) << 18; //11-jun-2009 for kuja_killer
+-	#elif defined(PPUT_MMC5)
+-		C = MMC5BGVRAMADR(vadr);
+-	#else
+-
+-	#ifdef PPU_VRC5FETCH
+-	if(tmpd & 0x40) {
+-		if (CHRsize[0] == (128 * 1024)) {
+-			// NOTE: address 128K CHR-ROM using offsets into 256K CHR-ROM data
+-			// https://www.nesdev.org/wiki/NES_2.0_Mapper_547#Kanji_ROM_layout
+-			vadr = ((vadr & 0x00007) << 1) | ((vadr & 0x00010) >> 4) | ((vadr & 0x3FFE0) >> 1);
+-		}
+-		C = CHRptr[0] + vadr;
+-	} else
+-		C = VRAMADR(vadr);
+-	#else
+-		C = VRAMADR(vadr);
+-#endif
+-
+-	#endif
+-#endif
+-
+-#ifdef PPUT_HOOK
+-	PPU_hook(vadr);
+-#endif
+-
+-#ifdef PPU_BGFETCH
+-	if (RefreshAddr & 1) {
+-		if(ScreenON)
+-			RENDER_LOGP(C + 8);
+-		pshift[0] |= C[8];
+-		pshift[1] |= C[8];
+-	} else {
+-		if(ScreenON)
+-			RENDER_LOGP(C);
+-		pshift[0] |= C[0];
+-		pshift[1] |= C[0];
+-	}
+-#else
+-	#ifdef PPU_VRC5FETCH
+-	pshift[0] |= C[0];
+-	if(tmpd & 0x40)
+-		pshift[1] |= (tmpd & 0x80) ? 0xFF : 0x00;
+-	else
+-		pshift[1] |= C[8];
+-	#else
+-	if(ScreenON)
+-		RENDER_LOGP(C);
+-	pshift[0] |= C[0];
+-	if(ScreenON)
+-		RENDER_LOGP(C + 8);
+-	pshift[1] |= C[8];
+-	#endif
+-#endif
+-
+-if ((RefreshAddr & 0x1f) == 0x1f)
+-	RefreshAddr ^= 0x41F;
+-else
+-	RefreshAddr++;
+-
+-#ifdef PPUT_HOOK
+-	PPU_hook(0x2000 | (RefreshAddr & 0xfff));
+-#endif
+-
++uint8 *C;
++uint8 cc;
++uint32 vadr;
++#ifdef PPU_VRC5FETCH
++uint8 tmpd;
++#endif
++
++#ifndef PPUT_MMC5SP
++	FCEU_MAYBE_UNUSED uint8 zz;
++#else
++	uint8 xs, ys;
++	xs = X1;
++	ys = ((scanline >> 3) + MMC5HackSPScroll) & 0x1F;
++	if (ys >= 0x1E) ys -= 0x1E;
++#endif
++
++if (X1 >= 2) {
++	uint8 *S = PALRAM;
++	uint32 pixdata;
++
++	pixdata = ppulut1[(pshift[0] >> (8 - XOffset)) & 0xFF] | ppulut2[(pshift[1] >> (8 - XOffset)) & 0xFF];
++
++	pixdata |= ppulut3[XOffset | (atlatch << 3)];
++
++	P[0] = S[pixdata & 0xF];
++	pixdata >>= 4;
++	P[1] = S[pixdata & 0xF];
++	pixdata >>= 4;
++	P[2] = S[pixdata & 0xF];
++	pixdata >>= 4;
++	P[3] = S[pixdata & 0xF];
++	pixdata >>= 4;
++	P[4] = S[pixdata & 0xF];
++	pixdata >>= 4;
++	P[5] = S[pixdata & 0xF];
++	pixdata >>= 4;
++	P[6] = S[pixdata & 0xF];
++	pixdata >>= 4;
++	P[7] = S[pixdata & 0xF];
++	P += 8;
++}
++
++#ifdef PPUT_M666
++{
++	uint8 m666_p0, m666_p1;
++	M666_FetchBgTile(scanline, X1, RefreshAddr, vofs, &m666_p0, &m666_p1, &cc);
++	atlatch >>= 2;
++	atlatch |= cc << 2;
++	pshift[0] <<= 8;
++	pshift[1] <<= 8;
++	pshift[0] |= m666_p0;
++	pshift[1] |= m666_p1;
++}
++#else
++#ifdef PPUT_MMC5SP
++	vadr = (MMC5HackExNTARAMPtr[xs | (ys << 5)] << 4) + (vofs & 7);
++#else
++	zz = RefreshAddr & 0x1F;
++	C = vnapage[(RefreshAddr >> 10) & 3];
++#ifdef PPU_VRC5FETCH
++	tmpd = QTAINTRAM[((((RefreshAddr >> 10) & 3) >> ((qtaintramreg >> 1)) & 1) << 10) | (RefreshAddr & 0x3FF)];
++	vofs = ((tmpd & 0x3F) << 12) | ((RefreshAddr >> 12) & 7);	// recalculate VROM offset 
++#endif
++	vadr = (C[RefreshAddr & 0x3ff] << 4) + vofs;				// Fetch name table byte.
++#endif
++
++#ifdef PPUT_HOOK
++	PPU_hook(0x2000 | (RefreshAddr & 0xfff));
++#endif
++
++#ifdef PPUT_MMC5SP
++	cc = MMC5HackExNTARAMPtr[0x3c0 + (xs >> 2) + ((ys & 0x1C) << 1)];
++	cc = ((cc >> ((xs & 2) + ((ys & 0x2) << 1))) & 3);
++#else
++	#ifdef PPUT_MMC5CHR1
++		cc = (MMC5HackExNTARAMPtr[RefreshAddr & 0x3ff] & 0xC0) >> 6;
++	#else
++		cc = C[0x3c0 + (zz >> 2) + ((RefreshAddr & 0x380) >> 4)];	// Fetch attribute table byte.
++		cc = ((cc >> ((zz & 2) + ((RefreshAddr & 0x40) >> 4))) & 3);
++	#endif
++#endif
++
++atlatch >>= 2;
++atlatch |= cc << 2;
++
++pshift[0] <<= 8;
++pshift[1] <<= 8;
++
++#ifdef PPUT_MMC5SP
++	C = MMC5HackVROMPTR + vadr;
++	C += ((MMC5HackSPPage & 0x3f & MMC5HackVROMMask) << 12);
++#else
++	#ifdef PPUT_MMC5CHR1
++		C = MMC5HackVROMPTR;
++		C += (((MMC5HackExNTARAMPtr[RefreshAddr & 0x3ff]) & 0x3f & MMC5HackVROMMask) << 12) + (vadr & 0xfff);
++		C += (MMC50x5130 & 0x3) << 18; //11-jun-2009 for kuja_killer
++	#elif defined(PPUT_MMC5)
++		C = MMC5BGVRAMADR(vadr);
++	#else
++
++	#ifdef PPU_VRC5FETCH
++	if(tmpd & 0x40) {
++		if (CHRsize[0] == (128 * 1024)) {
++			// NOTE: address 128K CHR-ROM using offsets into 256K CHR-ROM data
++			// https://www.nesdev.org/wiki/NES_2.0_Mapper_547#Kanji_ROM_layout
++			vadr = ((vadr & 0x00007) << 1) | ((vadr & 0x00010) >> 4) | ((vadr & 0x3FFE0) >> 1);
++		}
++		C = CHRptr[0] + vadr;
++	} else
++		C = VRAMADR(vadr);
++	#else
++		C = VRAMADR(vadr);
++#endif
++
++	#endif
++#endif
++
++#ifdef PPUT_HOOK
++	PPU_hook(vadr);
++#endif
++
++#ifdef PPU_BGFETCH
++	if (RefreshAddr & 1) {
++		if(ScreenON)
++			RENDER_LOGP(C + 8);
++		pshift[0] |= C[8];
++		pshift[1] |= C[8];
++	} else {
++		if(ScreenON)
++			RENDER_LOGP(C);
++		pshift[0] |= C[0];
++		pshift[1] |= C[0];
++	}
++#else
++	#ifdef PPU_VRC5FETCH
++	pshift[0] |= C[0];
++	if(tmpd & 0x40)
++		pshift[1] |= (tmpd & 0x80) ? 0xFF : 0x00;
++	else
++		pshift[1] |= C[8];
++	#else
++	if(ScreenON)
++		RENDER_LOGP(C);
++	pshift[0] |= C[0];
++	if(ScreenON)
++		RENDER_LOGP(C + 8);
++	pshift[1] |= C[8];
++	#endif
++#endif
++#endif
++
++if ((RefreshAddr & 0x1f) == 0x1f)
++	RefreshAddr ^= 0x41F;
++else
++	RefreshAddr++;
++
++#ifdef PPUT_HOOK
++	PPU_hook(0x2000 | (RefreshAddr & 0xfff));
++#endif
+diff --git a/src/sound.cpp b/src/sound.cpp
+index 040132b0..86a74bb9 100644
+--- a/src/sound.cpp
++++ b/src/sound.cpp
+@@ -51,6 +51,7 @@ static int32 wlcount[4]={0,0,0,0};	// Wave length counters.
+ // APU registers:
+ uint8 PSG[0x10];			// $4000-$400F / Channels 1-4
+ uint8 DMCFormat=0;			// $4010 / Play mode and frequency
++int m666_tripop=0, m666_dmcpop=0, m666_nonoisemode=0;
+ uint8 RawDALatch=0;			// $4011 / 7-bit DAC / 0xxxxxxx
+ uint8 DMCAddressLatch=0;	// $4012 / Start of DMC waveform is at address $C000 + $40*$xx
+ uint8 DMCSizeLatch=0;		// $4013 / Length of DMC waveform is $10*$xx + 1 bytes (128*$xx + 8 samples)
+@@ -329,7 +330,7 @@ static DECLFW(Write_DMCRegs)
+ 		break;
+ 	case 0x01:
+ 		DoPCM();
+-		InitialRawDALatch=V&0x7F;
++		{ int nv=V&0x7F, old=RawDALatch; if(m666_dmcpop && (nv-old>50||old-nv>50)) nv-=(nv-old)/2; InitialRawDALatch=nv; }
+ 		RawDALatch=InitialRawDALatch;
+ 		if (RawDALatch)
+ 			DMC_7bit = 1;
+@@ -791,7 +792,7 @@ static void RDoTriangle(void)
+     if(!wlcount[2])
+     {
+      wlcount[2]=(PSG[0xa]|((PSG[0xb]&7)<<8))+1;
+-     tristep++;
++     if(!m666_tripop || wlcount[2]>2) tristep++; // periodo ultrasonico: mantener
+      tcout=(tristep&0xF);
+      if(!(tristep&0x10)) tcout^=0xF;
+      tcout=(tcout*3) << 16;
+@@ -847,7 +848,7 @@ static void RDoTriangleNoisePCMLQ(void)
+ 
+    noiseout=amptab[(nreg>>0xe)&1];
+ 
+-   if(PSG[0xE]&0x80)
++   if((PSG[0xE]&0x80) && !m666_nonoisemode)
+     nshift=8;
+    else
+     nshift=13;
+@@ -971,7 +972,7 @@ static void RDoNoise(void)
+   outo=amptab[0]=0;
+  }
+ 
+- if(PSG[0xE]&0x80)  // "short" noise
++ if((PSG[0xE]&0x80) && !m666_nonoisemode)  // "short" noise
+   for(V=ChannelBC[3];V<SOUNDTS;V++)
+   {
+    WaveHi[V]+=outo;
+@@ -1066,6 +1067,8 @@ int FlushEmulateSound(void)
+     *tmpo=(b&65535)+wlookup2[(b>>16)&255]+wlookup1[b>>24];
+     tmpo++;
+    }
++   if(GameExpSound.MixSignedHi)
++     GameExpSound.MixSignedHi(WaveHi, soundtsoffs, soundtimestamp);
+    end=NeoFilterSound(WaveHi,WaveFinal,SOUNDTS,&left);
+ 
+    memmove(WaveHi,WaveHi+SOUNDTS-left,left*sizeof(uint32));
+diff --git a/src/sound.h b/src/sound.h
+index bdbd315e..149e30fb 100644
+--- a/src/sound.h
++++ b/src/sound.h
+@@ -36,6 +36,8 @@ typedef struct {
+ 
+ 	   void (*RChange)(void);
+ 	   void (*Kill)(void);
++           // Optional bipolar expansion stream, added after APU lookup.
++           void (*MixSignedHi)(int32 *out, int offset, int count);
+ } EXPSOUND;
+ 
+ extern EXPSOUND GameExpSound;
+diff --git a/src/utils/memory.cpp b/src/utils/memory.cpp
+index f7e22c4d..b4197725 100644
+--- a/src/utils/memory.cpp
++++ b/src/utils/memory.cpp
+@@ -23,6 +23,7 @@
+ 
+ #include <stdlib.h>
+ #include <stdio.h>
++#include <malloc.h>
+ #include <string.h>
+ #include "../types.h"
+ #include "../fceu.h"
+@@ -32,10 +33,14 @@ void *FCEU_amalloc(size_t size, size_t alignment)
+ {
+ 	size = (size + alignment - 1) & ~(alignment-1);
+ 
+-	#ifdef _MSC_VER
++	#ifdef _WIN32
+ 	void *ret = _aligned_malloc(size,alignment);
+ 	#else
++#ifdef __ANDROID__
++	void *ret = memalign(alignment,size);
++#else
+ 	void *ret = aligned_alloc(alignment,size);
++#endif
+ 	#endif
+ 
+ 	if(!ret)
+@@ -46,7 +51,7 @@ void *FCEU_amalloc(size_t size, size_t alignment)
+ 
+ void FCEU_afree(void* ptr)
+ {
+-	#ifdef _MSC_VER
++	#ifdef _WIN32
+ 	_aligned_free(ptr);
+ 	#else
+ 	free(ptr);
+diff --git a/src/utils/timeStamp.cpp b/src/utils/timeStamp.cpp
+index fe494abe..faaf4829 100644
+--- a/src/utils/timeStamp.cpp
++++ b/src/utils/timeStamp.cpp
+@@ -1,3 +1,6 @@
++#ifdef _WIN32
++#include <windows.h>
++#endif
+ // timeStamp.cpp
+ #include <stdio.h>
+ 
+diff --git a/src/x6502.cpp b/src/x6502.cpp
+index 2358b1d9..6a872e44 100644
+--- a/src/x6502.cpp
++++ b/src/x6502.cpp
+@@ -34,6 +34,8 @@ X6502 X;
+ uint32 timestamp;
+ uint32 soundtimestamp;
+ void (*MapIRQHook)(int a);
++unsigned int X6502_RamWatchAt = ~0u;
++void (*X6502_RamWatch)(unsigned int A, uint8 V) = 0;
+ 
+ #define ADDCYC(x) \
+ {                 \
+@@ -193,6 +195,7 @@ static INLINE uint8 RdRAM(unsigned int A)
+ static INLINE void WrRAM(unsigned int A, uint8 V)
+ {
+ 	RAM[A]=V;
++	if (A == X6502_RamWatchAt && X6502_RamWatch) X6502_RamWatch(A, V);
+  	if (writeMemHook)
+  	{
+  	        writeMemHook->call(A, V);
+diff --git a/src/x6502.h b/src/x6502.h
+index 779fa6d8..2929c743 100644
+--- a/src/x6502.h
++++ b/src/x6502.h
+@@ -64,6 +64,12 @@ extern int scanline;
+ 
+ extern void (*MapIRQHook)(int a);
+ 
++// A mapper that follows one zero page byte (mapper 666's bank assist): called
++// after each write to it in the zero page addressing modes, which go past the
++// write handlers.
++extern unsigned int X6502_RamWatchAt;
++extern void (*X6502_RamWatch)(unsigned int A, uint8 V);
++
+ #define NTSC_CPU (dendy ? 1773447.467 : 1789772.7272727272727272)
+ #define PAL_CPU  1662607.125
+ 
+diff --git a/vc/vc14_fceux.vcxproj b/vc/vc14_fceux.vcxproj
+index e9ca00d2..d4fc7d72 100644
+--- a/vc/vc14_fceux.vcxproj
++++ b/vc/vc14_fceux.vcxproj
+@@ -516,6 +516,7 @@ xcopy /y /d "$(ProjectDir)\..\src\drivers\win\7z_64.dll" "$(OutDir)"</Command>
+     <ClCompile Include="..\src\boards\vrc2and4.cpp" />
+     <ClCompile Include="..\src\boards\vrc3.cpp" />
+     <ClCompile Include="..\src\boards\vrc6.cpp" />
++    <ClCompile Include="..\src\boards\mapper666.cpp" />
+     <ClCompile Include="..\src\boards\vrc7.cpp" />
+     <ClCompile Include="..\src\boards\vrc7p.cpp" />
+     <ClCompile Include="..\src\boards\yoko.cpp" />
+@@ -1544,6 +1545,12 @@ xcopy /y /d "$(ProjectDir)\..\src\drivers\win\7z_64.dll" "$(OutDir)"</Command>
+       <Output ItemName="ClCompile" TaskParameter="OutputItemList" />
+     </UNDUPOBJ_TASK>
+   </Target>
++  <Target Name="CopyLuaRuntime" AfterTargets="Build">
++    <ItemGroup>
++      <LuaRuntime Include="$(ProjectDir)..\src\drivers\win\lua\$(Platform)\lua51.dll;$(ProjectDir)..\src\drivers\win\lua\$(Platform)\lua5.1.dll" />
++    </ItemGroup>
++    <Copy SourceFiles="@(LuaRuntime)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
++  </Target>
+   <ProjectExtensions>
+     <VisualStudio>
+       <UserProperties />
+diff --git a/vc/vc14_fceux.vcxproj.filters b/vc/vc14_fceux.vcxproj.filters
+index f72a242e..a87b45d4 100644
+--- a/vc/vc14_fceux.vcxproj.filters
++++ b/vc/vc14_fceux.vcxproj.filters
+@@ -1034,6 +1034,9 @@
+     <ClCompile Include="..\src\boards\vrc6.cpp">
+       <Filter>boards</Filter>
+     </ClCompile>
++    <ClCompile Include="..\src\boards\mapper666.cpp">
++      <Filter>boards</Filter>
++    </ClCompile>
+     <ClCompile Include="..\src\utils\ioapi.cpp">
+       <Filter>utils</Filter>
+     </ClCompile>
