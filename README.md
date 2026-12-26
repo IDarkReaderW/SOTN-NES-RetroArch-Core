@@ -9,10 +9,10 @@ This is an unofficial core based on FCEUX, with support for the port’s custom 
 | System | File | Status |
 |---|---|---|
 | Windows 64-bit | `SOTN-core-Windows-64bit.zip` | ✅ Tested |
-| Windows 32-bit | `SOTN-core-Windows-32bit.zip` | ⚠️ Untested |
+| Windows 32-bit | `SOTN-core-Windows-32bit.zip` | ✅ Tested |
 | Android 64-bit (most devices) | `SOTN-core-Android-64bit.zip` | ✅ Tested |
-| Android 32-bit | `SOTN-core-Android-32bit.zip` | ⚠️ Untested |
-| Linux x86_64 | `SOTN-core-Linux-x86_64.zip` | ⚠️ Untested |
+| Android 32-bit | `SOTN-core-Android-32bit.zip` | ✅ Tested |
+| Linux x86_64 | `SOTN-core-Linux-x86_64.zip` | ✅ Tested |
 
 ## 🎮 Installation
 
