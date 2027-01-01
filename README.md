@@ -26,7 +26,8 @@ This is an unofficial core based on FCEUX, with support for the port’s custom 
 
 ## ✨ Features
 
-- Selectable Mapper 666 revision: 3.3 (default) or 3.4 with background layers
+- **NEW:** Mapper 666 Rev 3.4 with background layers (Rev 3.3 remains the stable default)
+- Choose the mapper version in **Core Options → System**, then reopen the game
 - Core options grouped into System, Video, Audio and Input
 - NES and SNES controller types, with turbo buttons
 - Overscan, aspect ratio and custom palettes (`system/m666.pal`)
