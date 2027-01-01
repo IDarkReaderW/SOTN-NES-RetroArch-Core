@@ -13,6 +13,7 @@ This is an unofficial core based on FCEUX, with support for the port’s custom 
 | Android 64-bit (most devices) | `SOTN-core-Android-64bit.zip` | ✅ Tested (v1.2) |
 | Android 32-bit | `SOTN-core-Android-32bit.zip` | 🧪 v1.2: not yet tested |
 | Linux x86_64 | `SOTN-core-Linux-x86_64.zip` | 🧪 v1.2: not yet tested |
+| Linux ARM64 (Raspberry Pi 5, RePlayOS) | `SOTN-core-Linux-ARM64.zip` | 🧪 v1.2: not yet tested |
 
 ## 🎮 Installation
 
