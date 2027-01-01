@@ -8,11 +8,11 @@ This is an unofficial core based on FCEUX, with support for the port’s custom 
 
 | System | File | Status |
 |---|---|---|
-| Windows 64-bit | `SOTN-core-Windows-64bit.zip` | ✅ Tested |
-| Windows 32-bit | `SOTN-core-Windows-32bit.zip` | ⚠️ Untested |
-| Android 64-bit (most devices) | `SOTN-core-Android-64bit.zip` | ✅ Tested |
-| Android 32-bit | `SOTN-core-Android-32bit.zip` | ⚠️ Untested |
-| Linux x86_64 | `SOTN-core-Linux-x86_64.zip` | ⚠️ Untested |
+| Windows 64-bit | `SOTN-core-Windows-64bit.zip` | ✅ Tested (v1.2) |
+| Windows 32-bit | `SOTN-core-Windows-32bit.zip` | 🧪 v1.2: not yet tested |
+| Android 64-bit (most devices) | `SOTN-core-Android-64bit.zip` | 🧪 v1.2: not yet tested |
+| Android 32-bit | `SOTN-core-Android-32bit.zip` | 🧪 v1.2: not yet tested |
+| Linux x86_64 | `SOTN-core-Linux-x86_64.zip` | 🧪 v1.2: not yet tested |
 
 ## 🎮 Installation
 
@@ -25,6 +25,9 @@ This is an unofficial core based on FCEUX, with support for the port’s custom 
 **Optional:** to show the full core name, copy `fceux_m666_libretro.info` into your *Core Info* folder.
 
 ## ✨ Features
+
+- Selectable Mapper 666 revision: 3.3 (default) or 3.4 with background layers
+- Core options grouped into System, Video, Audio and Input
 
 - NES and SNES controller types, with turbo buttons
 - Overscan, aspect ratio and custom palettes (`system/m666.pal`)
@@ -46,3 +49,7 @@ This core is made for this game. For other NES games, use Mesen or FCEUmm.
 - libretro layer: made with the help of Claude (AI)
 
 Licensed under **GPL-2.0**. This project does not include the game and is not affiliated with Konami.
+
+## 📓 Changes
+
+See [CHANGELOG.md](CHANGELOG.md).

@@ -1,5 +1,32 @@
-display_name = "Nintendo - NES (FCEUX Mapper 666)"
-corename = "FCEUX Mapper 666"
+# Software Information
+display_name = "Nintendo - NES / Famicom (FCEUX Mapper 666)"
+authors = "IDarkReaderW|FCEUX Team|Elrinth (Mapper 666)"
 supported_extensions = "nes"
-systemname = "Nintendo Entertainment System"
+corename = "FCEUX Mapper 666"
 license = "GPLv2"
+permissions = ""
+display_version = "1.2"
+categories = "Emulator"
+
+# Hardware Information
+manufacturer = "Nintendo"
+systemname = "Nintendo Entertainment System"
+systemid = "nes"
+database = "Nintendo - Nintendo Entertainment System"
+
+# Libretro Features
+supports_no_game = "false"
+savestate = "true"
+savestate_features = "basic"
+cheats = "false"
+input_descriptors = "true"
+memory_descriptors = "false"
+libretro_saves = "true"
+core_options = "true"
+core_options_version = "2.0"
+load_subsystem = "false"
+hw_render = "false"
+needs_fullpath = "true"
+disk_control = "false"
+
+description = "Unofficial FCEUX-based core for the NES port of Castlevania: Symphony of the Night. Mapper 666 Rev 3.4 with background layers. NES and SNES controllers. The game is not included."

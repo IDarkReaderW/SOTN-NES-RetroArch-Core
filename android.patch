@@ -1,5 +1,7 @@
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 86290b69..f4734878 100644
+old mode 100644
+new mode 100755
+index 86290b69..f4734878
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -507,6 +507,7 @@ set(SRC_CORE
@@ -10,9 +12,282 @@ index 86290b69..f4734878 100644
    	${CMAKE_CURRENT_SOURCE_DIR}/boards/62.cpp
    	${CMAKE_CURRENT_SOURCE_DIR}/boards/65.cpp
    	${CMAKE_CURRENT_SOURCE_DIR}/boards/67.cpp
+diff --git a/src/asm.cpp b/src/asm.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/asm.h b/src/asm.h
+old mode 100644
+new mode 100755
+diff --git a/src/auxlib.lua b/src/auxlib.lua
+old mode 100644
+new mode 100755
+diff --git a/src/boardctl.cpp b/src/boardctl.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boardctl.h b/src/boardctl.h
+old mode 100644
+new mode 100755
+diff --git a/src/boards/01-222.cpp b/src/boards/01-222.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/09-034a.cpp b/src/boards/09-034a.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/103.cpp b/src/boards/103.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/106.cpp b/src/boards/106.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/108.cpp b/src/boards/108.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/112.cpp b/src/boards/112.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/116.cpp b/src/boards/116.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/117.cpp b/src/boards/117.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/120.cpp b/src/boards/120.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/121.cpp b/src/boards/121.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/12in1.cpp b/src/boards/12in1.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/15.cpp b/src/boards/15.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/156.cpp b/src/boards/156.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/158B.cpp b/src/boards/158B.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/164.cpp b/src/boards/164.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/168.cpp b/src/boards/168.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/170.cpp b/src/boards/170.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/175.cpp b/src/boards/175.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/176.cpp b/src/boards/176.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/177.cpp b/src/boards/177.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/178.cpp b/src/boards/178.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/18.cpp b/src/boards/18.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/183.cpp b/src/boards/183.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/185.cpp b/src/boards/185.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/186.cpp b/src/boards/186.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/187.cpp b/src/boards/187.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/189.cpp b/src/boards/189.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/190.cpp b/src/boards/190.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/193.cpp b/src/boards/193.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/199.cpp b/src/boards/199.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/206.cpp b/src/boards/206.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/208.cpp b/src/boards/208.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/222.cpp b/src/boards/222.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/225.cpp b/src/boards/225.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/228.cpp b/src/boards/228.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/230.cpp b/src/boards/230.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/232.cpp b/src/boards/232.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/234.cpp b/src/boards/234.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/235.cpp b/src/boards/235.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/244.cpp b/src/boards/244.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/246.cpp b/src/boards/246.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/252.cpp b/src/boards/252.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/253.cpp b/src/boards/253.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/28.cpp b/src/boards/28.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/32.cpp b/src/boards/32.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/33.cpp b/src/boards/33.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/34.cpp b/src/boards/34.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/354.cpp b/src/boards/354.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/36.cpp b/src/boards/36.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/3d-block.cpp b/src/boards/3d-block.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/40.cpp b/src/boards/40.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/41.cpp b/src/boards/41.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/411120-c.cpp b/src/boards/411120-c.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/413.cpp b/src/boards/413.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/42.cpp b/src/boards/42.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/43.cpp b/src/boards/43.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/451.cpp b/src/boards/451.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/46.cpp b/src/boards/46.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/471.cpp b/src/boards/471.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/50.cpp b/src/boards/50.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/51.cpp b/src/boards/51.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/57.cpp b/src/boards/57.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/603-5052.cpp b/src/boards/603-5052.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/62.cpp b/src/boards/62.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/65.cpp b/src/boards/65.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/67.cpp b/src/boards/67.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/68.cpp b/src/boards/68.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/69.cpp b/src/boards/69.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/71.cpp b/src/boards/71.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/72.cpp b/src/boards/72.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/77.cpp b/src/boards/77.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/79.cpp b/src/boards/79.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/80.cpp b/src/boards/80.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/80013-B.cpp b/src/boards/80013-B.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/8157.cpp b/src/boards/8157.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/82.cpp b/src/boards/82.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/8237.cpp b/src/boards/8237.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/830118C.cpp b/src/boards/830118C.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/88.cpp b/src/boards/88.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/8in1.cpp b/src/boards/8in1.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/90.cpp b/src/boards/90.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/91.cpp b/src/boards/91.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/96.cpp b/src/boards/96.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/99.cpp b/src/boards/99.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/BMW8544.cpp b/src/boards/BMW8544.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/F-15.cpp b/src/boards/F-15.cpp
+old mode 100644
+new mode 100755
 diff --git a/src/boards/M666AudioV3.h b/src/boards/M666AudioV3.h
-new file mode 100644
-index 00000000..7773313c
+new file mode 100755
+index 00000000..7939db67
 --- /dev/null
 +++ b/src/boards/M666AudioV3.h
 @@ -0,0 +1,151 @@
@@ -167,8 +442,122 @@ index 00000000..7773313c
 +    }
 +};
 +
+diff --git a/src/boards/M666Rlz1.h b/src/boards/M666Rlz1.h
+new file mode 100755
+index 00000000..12e6780b
+--- /dev/null
++++ b/src/boards/M666Rlz1.h
+@@ -0,0 +1,108 @@
++#pragma once
++#include <stdint.h>
++#include <stddef.h>
++#include <string.h>
++#include <vector>
++
++// RC666 cartridge cold-boot format. Decode only the mapper-666 wrapper.
++// The emulator's existing NES 2.0 loader then gets normal, linear pages.
++namespace M666Rlz1 {
++enum : uint32_t { Base=0x200000, FlashBytes=0x2000000, Page=4096, Payload=0x20000 };
++
++inline bool marked(const uint8_t* data, size_t size) {
++    return size>=16 && data[6]==0xa3 && data[7]==0x98 && data[8]==2 &&
++           !memcmp(data+11,"RLZ4",4);
++}
++inline uint32_t u16(const uint8_t* p) { return p[0] | p[1]<<8; }
++inline uint32_t u24(const uint8_t* p) { return u16(p) | p[2]<<16; }
++inline uint32_t u32(const uint8_t* p) { return u16(p) | u16(p+2)<<16; }
++
++inline uint16_t crc16(const uint8_t* p, unsigned n, uint16_t crc) {
++    while(n--) {
++        crc ^= uint16_t(*p++)<<8;
++        for(int i=0;i<8;i++) crc=uint16_t((crc<<1)^((crc&0x8000)?0x1021:0));
++    }
++    return crc;
++}
++
++// Independent LZ4 blocks. The history never extends beyond this page.
++inline bool block(const uint8_t* p, unsigned size, uint8_t* out) {
++    if(size==Page) { memcpy(out,p,Page); return true; }
++    const uint8_t *end=p+size;
++    unsigned n=0;
++    auto length=[&](unsigned& value) {
++        if(value==15) {
++            unsigned extra;
++            do {
++                if(p==end) return false;
++                extra=*p++;
++                value+=extra;
++            } while(extra==255);
++        }
++        return true;
++    };
++    while(p<end) {
++        unsigned token=*p++, lit=token>>4, match=token&15;
++        if(!length(lit) || lit>unsigned(end-p) || lit>Page-n) return false;
++        memcpy(out+n,p,lit); n+=lit; p+=lit;
++        if(p==end) return n==Page;
++        if(end-p<2) return false;
++        unsigned distance=u16(p); p+=2;
++        if(!distance || distance>n || !length(match) || match+4>Page-n) return false;
++        for(unsigned j=0;j<match+4;j++,n++) out[n]=out[n-distance];
++    }
++    return false;
++}
++
++inline bool unpack(const uint8_t* data, size_t size, std::vector<uint8_t>& out, uint32_t& hz) {
++    static const uint8_t wrapper[]={ 'N','E','S',0x1a,1,0,0xa3,0x98,2,0,0x80,'R','L','Z','4',1 };
++    if(size<Payload || size>FlashBytes-Base || memcmp(data,wrapper,16)) return false;
++    const uint8_t* h=data+0x4010;
++    const unsigned prg=u16(h+4), chr=u16(h+6), end=u32(h+8), rate=h[12];
++    if(memcmp(h,"RLZ1",4) || crc16(h,14,0xffff)!=u16(h+14) || h[13] ||
++       !prg || prg>4096 || prg%4 || chr>4096 || chr%2 ||
++       end<Base+Payload || end>Base+size || end>FlashBytes-Page ||
++       (rate!=0 && rate!=9 && rate!=12)) return false;
++    const size_t tail=size-(end-Base);
++    if((!rate && tail) || (rate && (tail<2048 || tail>0xe00000))) return false;
++    out.assign(16+(prg+chr)*Page,0);
++    memcpy(out.data(),wrapper,11);
++    out[4]=uint8_t(prg/4); out[5]=uint8_t(chr/2);
++    out[9]=uint8_t((prg/1024) | ((chr/512)<<4));
++    out[14]=rate?1:0;
++    for(unsigned i=0;i<prg+chr;i++) {
++        const uint8_t* d=data+0x10000+8*i;
++        const unsigned addr=u32(d), bytes=u16(d+4);
++        uint8_t* page=out.data()+16+i*Page;
++        if(!bytes || bytes>Page || addr<Base+Payload || addr>end-bytes ||
++           !block(data+(addr-Base),bytes,page) ||
++           crc16(page,Page,uint16_t(0xffff^i))!=u16(d+6)) return false;
++    }
++    if(rate) {
++        const uint8_t* audio=data+(end-Base);
++        const unsigned banks=!memcmp(audio,"RC12IMA2",8)?2:!memcmp(audio,"RC12IMA1",8)?1:0;
++        if(!banks || tail<2048*banks) return false;
++        if(out.size()<0x1000000) out.resize(0x1000000,0xff);
++        const size_t start=out.size();
++        if(start+tail>FlashBytes-Base) return false;
++        out.insert(out.end(),audio,audio+tail);
++        for(unsigned b=0;b<banks;b++) {
++            uint8_t* dir=out.data()+start+2048*b;
++            if(memcmp(dir,audio,8)) return false;
++            for(unsigned id=1;id<256;id++) {
++                uint8_t* p=dir+8*id;
++                if(!u32(p) && !u32(p+4)) continue;
++                unsigned off=u24(p), bytes=u24(p+3);
++                if(p[6]!=0x66 || p[7]!=0x12 || !bytes || off<2048*banks ||
++                   off>=tail || bytes>tail-off) return false;
++                // Packed offsets are relative to the first directory. Raw
++                // Voice12 offsets are 24-bit absolute flash addresses.
++                off+=unsigned(start)+Base;
++                p[0]=uint8_t(off); p[1]=uint8_t(off>>8); p[2]=uint8_t(off>>16);
++            }
++        }
++    }
++    hz=rate==9?9000:12000;
++    return true;
++}
++}
 diff --git a/src/boards/M666Sequencer.h b/src/boards/M666Sequencer.h
-new file mode 100644
+new file mode 100755
 index 00000000..86dabb53
 --- /dev/null
 +++ b/src/boards/M666Sequencer.h
@@ -332,7 +721,7 @@ index 00000000..86dabb53
 +    }
 +};
 diff --git a/src/boards/M666Sprites.h b/src/boards/M666Sprites.h
-new file mode 100644
+new file mode 100755
 index 00000000..daa9e91a
 --- /dev/null
 +++ b/src/boards/M666Sprites.h
@@ -473,11 +862,11 @@ index 00000000..daa9e91a
 +    }
 +};
 diff --git a/src/boards/M666Voice12.h b/src/boards/M666Voice12.h
-new file mode 100644
-index 00000000..843a2bfd
+new file mode 100755
+index 00000000..b2b4a5db
 --- /dev/null
 +++ b/src/boards/M666Voice12.h
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,89 @@
 +#pragma once
 +#include <stdint.h>
 +#include <stddef.h>
@@ -492,6 +881,7 @@ index 00000000..843a2bfd
 +    const uint8_t* data = nullptr;
 +    uint32_t length = 0;
 +    uint32_t dirBase = Base;
++    uint32_t sampleRate = 12000;
 +    bool dualBank = false;
 +    uint8_t bank = 0;
 +    struct Playback {
@@ -546,7 +936,7 @@ index 00000000..843a2bfd
 +        if(!state.end && !state.level) return;
 +        if(!data || state.end > length * 2 || (uint32_t)state.index > 88 ||
 +           state.level < -32768 || state.level > 32767) { reset(); return; }
-+        state.phase += 12000;
++        state.phase += sampleRate;
 +        if(state.phase < cpuHz) return;
 +        state.phase -= cpuHz;
 +        if(state.pos >= state.end) { reset(); return; }
@@ -566,12 +956,180 @@ index 00000000..843a2bfd
 +        if(state.index > 88) state.index = 88;
 +    }
 +};
+diff --git a/src/boards/__dummy_mapper.cpp b/src/boards/__dummy_mapper.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/a9746.cpp b/src/boards/a9746.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ac-08.cpp b/src/boards/ac-08.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/addrlatch.cpp b/src/boards/addrlatch.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ax5705.cpp b/src/boards/ax5705.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/bandai.cpp b/src/boards/bandai.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/bb.cpp b/src/boards/bb.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/bmc13in1jy110.cpp b/src/boards/bmc13in1jy110.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/bmc42in1r.cpp b/src/boards/bmc42in1r.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/bmc64in1nr.cpp b/src/boards/bmc64in1nr.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/bmc70in1.cpp b/src/boards/bmc70in1.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/bonza.cpp b/src/boards/bonza.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/bs-5.cpp b/src/boards/bs-5.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/bs4xxxr.cpp b/src/boards/bs4xxxr.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/cheapocabra.cpp b/src/boards/cheapocabra.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/cityfighter.cpp b/src/boards/cityfighter.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/coolboy.cpp b/src/boards/coolboy.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/coolgirl.cpp b/src/boards/coolgirl.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/dance2000.cpp b/src/boards/dance2000.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/datalatch.cpp b/src/boards/datalatch.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/dream.cpp b/src/boards/dream.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/edu2000.cpp b/src/boards/edu2000.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/eh8813a.cpp b/src/boards/eh8813a.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/emu2413.c b/src/boards/emu2413.c
+old mode 100644
+new mode 100755
+diff --git a/src/boards/emu2413.h b/src/boards/emu2413.h
+old mode 100644
+new mode 100755
+diff --git a/src/boards/et-100.cpp b/src/boards/et-100.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/et-4320.cpp b/src/boards/et-4320.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/famicombox.cpp b/src/boards/famicombox.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ffe.cpp b/src/boards/ffe.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/fk23c.cpp b/src/boards/fk23c.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/fns.cpp b/src/boards/fns.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ghostbusters63in1.cpp b/src/boards/ghostbusters63in1.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/gs-2004.cpp b/src/boards/gs-2004.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/gs-2013.cpp b/src/boards/gs-2013.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/h2288.cpp b/src/boards/h2288.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/hp10xx_hp20xx.cpp b/src/boards/hp10xx_hp20xx.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/hp898f.cpp b/src/boards/hp898f.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/inlnsf.cpp b/src/boards/inlnsf.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/inx007t.cpp b/src/boards/inx007t.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/karaoke.cpp b/src/boards/karaoke.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/kof97.cpp b/src/boards/kof97.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ks7010.cpp b/src/boards/ks7010.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ks7012.cpp b/src/boards/ks7012.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ks7013.cpp b/src/boards/ks7013.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ks7016.cpp b/src/boards/ks7016.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ks7017.cpp b/src/boards/ks7017.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ks7030.cpp b/src/boards/ks7030.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ks7031.cpp b/src/boards/ks7031.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ks7032.cpp b/src/boards/ks7032.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ks7037.cpp b/src/boards/ks7037.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/ks7057.cpp b/src/boards/ks7057.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/le05.cpp b/src/boards/le05.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/lh32.cpp b/src/boards/lh32.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/lh53.cpp b/src/boards/lh53.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/malee.cpp b/src/boards/malee.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/mapinc.h b/src/boards/mapinc.h
+old mode 100644
+new mode 100755
 diff --git a/src/boards/mapper666.cpp b/src/boards/mapper666.cpp
-new file mode 100644
-index 00000000..86169150
+new file mode 100755
+index 00000000..0a101623
 --- /dev/null
 +++ b/src/boards/mapper666.cpp
-@@ -0,0 +1,2168 @@
+@@ -0,0 +1,2246 @@
 +/* FCE Ultra - NES/Famicom Emulator
 + *
 + * NES 2.0 Mapper 666 — RC666 (Castlevania: Symphony of the Night NES Custom Mapper)
@@ -823,18 +1381,18 @@ index 00000000..86169150
 +    uint64 ticks = now - speechClock;
 +    speechClock = now;
 +    uint32 hz = SpeechHz();
-+    if(ticks > (uint64)hz * (speech12.state.end / 12000 + 2)) {
++    if(ticks > (uint64)hz * (speech12.state.end / speech12.sampleRate + 2)) {
 +        speech12.reset();
 +        return;
 +    }
 +    while(ticks && speech12.state.end) {
 +        uint32 next = speech12.state.phase >= hz ? 1 :
-+            (hz - speech12.state.phase + 11999) / 12000;
++            (hz - speech12.state.phase + speech12.sampleRate - 1) / speech12.sampleRate;
 +        if(ticks < next) {
-+            speech12.state.phase += (uint32)ticks * 12000;
++            speech12.state.phase += (uint32)ticks * speech12.sampleRate;
 +            break;
 +        }
-+        speech12.state.phase += (next - 1) * 12000;
++        speech12.state.phase += (next - 1) * speech12.sampleRate;
 +        speech12.tick(hz);
 +        ticks -= next;
 +    }
@@ -1172,6 +1730,61 @@ index 00000000..86169150
 +	if (pxMode) *p1 = M666_ApplyPxMode(*p0, *p1, pxMode);
 +}
 +
++extern int m666_rev34;
++// ---- Background layer engine ($4200-$423F) ----
++// Port of the reference model m666_layers.js (Mapper 666 layers pack v0.903).
++static uint8 lay_r[64];
++static uint8 lay_lo[33], lay_hi[33], lay_pal[33];
++static int lay_line = -1;
++static inline uint8 LayChr(uint32 a) { uint32 n = GetActualChrBytes(); return (VROM && n) ? VROM[(a & 0xFFFFFF) % n] : 0; }
++static inline uint8 LayRev(uint8 b) { b = (b >> 4) | (b << 4); b = ((b & 0xCC) >> 2) | ((b & 0x33) << 2); return ((b & 0xAA) >> 1) | ((b & 0x55) << 1); }
++static inline void LayMerge(int s, uint8 lo, uint8 hi, uint8 pal, int L) {
++	uint8 mask = lay_lo[s] | lay_hi[s], ink1 = (lay_r[0] & 8) ? (lo & ~hi) : 0;
++	uint8 n = (lo | hi) & ~mask;
++	if (!n) return;
++	if (!mask) { lay_lo[s] = lo; lay_hi[s] = hi; lay_pal[s] = pal; return; }
++	if (pal != lay_pal[s] && ((lay_r[0] >> L) & 1)) n &= ink1;
++	lay_lo[s] |= lo & n; lay_hi[s] |= hi & n;
++}
++static void LayBuild(int y) {
++	memset(lay_lo, 0, sizeof(lay_lo)); memset(lay_hi, 0, sizeof(lay_hi)); memset(lay_pal, 0, sizeof(lay_pal));
++	for (int L = 2; L >= 0; L--) {
++		const uint8 *g = lay_r + 16 + L * 16;
++		uint8 c = g[0];
++		if (!(c & 0x80)) continue;
++		int wx = (g[7] | g[8] << 8) - (lay_r[4] & 7);
++		if ((c & 0x40) && y >= g[13] && y < g[14]) wx += (int8)m666_fpga[(g[11] & 31) << 8 | ((y + g[12]) & 255)];
++		wx &= 0xFFFF;
++		int wy = ((g[9] | g[10] << 8) + y) & 0xFFFF, f = wx & 7, odd = (wx >> 3) & 1, cols = (16 << (c & 7)) - 1;
++		uint32 row = ((uint32)(g[1] | g[2] << 8) << 8) + (((wy >> 4) & ((16 << ((c >> 3) & 7)) - 1)) << (4 + (c & 7)));
++		uint32 mtBase = (uint32)(g[3] | g[4] << 8) << 8, tileBase = (uint32)(g[5] | g[6] << 8) << 8;
++		uint8 mt[18];
++		for (int m = 0; m < 18; m++) mt[m] = LayChr(row + (((wx >> 4) + m) & cols));
++		uint8 plo = 0, phi = 0, ppal = 0;
++		for (int k = 0; k <= 33; k++) {
++			int x = odd + k;
++			uint32 a = mtBase + mt[x >> 1] * 8 + ((wy >> 3) & 1) * 4 + (x & 1) * 2;
++			uint32 q = LayChr(a) | LayChr(a + 1) << 8;
++			uint32 t = tileBase + (q & 0xFFF) * 16 + ((wy & 7) ^ ((q & 0x8000) ? 7 : 0)) * 2;
++			uint8 lo = LayChr(t), hi = LayChr(t + 1), pal = (q >> 12) & 3;
++			if (q & 0x4000) { lo = LayRev(lo); hi = LayRev(hi); }
++			if (k) {
++				uint8 alo = plo << f, ahi = phi << f, blo = lo >> (8 - f), bhi = hi >> (8 - f);
++				if (f <= 4) { LayMerge(k - 1, alo, ahi, ppal, L); LayMerge(k - 1, blo, bhi, pal, L); }
++				else { LayMerge(k - 1, blo, bhi, pal, L); LayMerge(k - 1, alo, ahi, ppal, L); }
++			}
++			plo = lo; phi = hi; ppal = pal;
++		}
++	}
++}
++static DECLFR(M666_LayerRead) { return (m666_rev34 && A == 0x4200) ? 0x4C : X.DB; }
++static DECLFW(M666_LayerWrite) {
++	if (!m666_rev34) return;
++	lay_r[A & 63] = V;
++	uint32 n = GetActualChrBytes();
++	if ((A & 63) == 8 && VROM && n) VROM[(lay_r[5] | lay_r[6] << 8 | lay_r[7] << 16) % n] = V;
++}
++
 +void M666_FetchBgTile(int sl, int screenX, uint32 refreshAddr, uint32 vofs, uint8 *p0, uint8 *p1, uint8 *attr) {
 +	int splitOn = (chr_mode & 0x10) != 0;
 +	int inSplit = 0;
@@ -1187,6 +1800,12 @@ index 00000000..86169150
 +				: (screenCol >= split_x0 || screenCol <= split_x1);
 +			inSplit = inX;
 +		}
++	}
++
++	if (!inSplit && m666_rev34 && (lay_r[0] & 0x80) && sl >= lay_r[1] && sl < lay_r[2] && screenX >= 0 && screenX < 33) {
++		if (screenX == 0 || lay_line != sl) { LayBuild(sl); lay_line = sl; }
++		*p0 = lay_lo[screenX]; *p1 = lay_hi[screenX]; *attr = lay_pal[screenX];
++		return;
 +	}
 +
 +	uint8 tileIdx = 0;
@@ -1530,6 +2149,7 @@ index 00000000..86169150
 +	int32 end = (SOUNDTS << 16) / soundtsinc;
 +	if (end <= start) return;
 +	fds_fbc = end;
++
 +	if (!(m666_fds.spsg[9] & 0x80)) {
 +		int outEn = fds_en && fds_vol;
 +		for (int32 x = start; x < end; x++) {
@@ -1688,13 +2308,14 @@ index 00000000..86169150
 +	s5b_last_out = sum * 4; // -3060..+3060 (matches N163 HQ scale)
 +}
 +
-+static INLINE void M666_S5bTick16(void) {
++static INLINE void M666_S5bTick(bool full) {
 +	for (int ch = 0; ch < 3; ch++) {
 +		uint16 p = (uint16)(s5b_regs[ch * 2] | ((s5b_regs[ch * 2 + 1] & 0x0F) << 8));
 +		if (p == 0) p = 1;
 +		if (s5b_tcnt[ch] + 1 >= p) { s5b_tcnt[ch] = 0; s5b_tout[ch] ^= 1; }
 +		else s5b_tcnt[ch]++;
 +	}
++	if (!full) { M666_S5bEvalOut(); return; }
 +	uint8 np = (uint8)((s5b_regs[6] & 0x1F) << 1);
 +	if (np == 0) np = 2;
 +	if (s5b_ncnt + 1 >= np) {
@@ -1721,13 +2342,21 @@ index 00000000..86169150
 +	M666_S5bEvalOut();
 +}
 +
++int m666_rev34 = 0;   // libretro option: 0 = Rev 3.3 behaviour, 1 = Rev 3.4
++// V3 ($41CF.0 set until $41C8) adds one tone tick halfway through
++// each /16 period. Noise and envelope only advance at the wrap.
++static INLINE bool M666_S5bClock(void) {
++	s5b_m2div = (s5b_m2div + 1) & 15;
++	if (s5b_m2div && (s5b_m2div != 8 || !m666_rev34 || !m666v3.enabled)) return false;
++	M666_S5bTick(s5b_m2div == 0);
++	return true;
++}
++
 +static void M666_S5bRenderHQ(void) {
 +	int outEn = s5b_en && s5b_vol;
 +	int32 scaled = outEn ? ((s5b_last_out * (int32)s5b_vol) / 15) : 0;
 +	for (uint32 x = (uint32)s5b_cvbc; x < SOUNDTS; x++) {
-+		if (++s5b_m2div >= 16) {
-+			s5b_m2div = 0;
-+			M666_S5bTick16();
++		if (M666_S5bClock()) {
 +			scaled = outEn ? ((s5b_last_out * (int32)s5b_vol) / 15) : 0;
 +		}
 +		if (outEn) mapperWaveHi[x] += scaled;
@@ -1743,9 +2372,9 @@ index 00000000..86169150
 +	int outEn = s5b_en && s5b_vol;
 +	for (int32 x = start; x < end; x++) {
 +		s5b_lq_acc += n163_lq_step;
-+		while (s5b_lq_acc >= ((int64)16 << 32)) {
-+			s5b_lq_acc -= ((int64)16 << 32);
-+			M666_S5bTick16();
++		while (s5b_lq_acc >= ((int64)1 << 32)) {
++			s5b_lq_acc -= ((int64)1 << 32);
++			M666_S5bClock();
 +		}
 +		if (outEn) Wave[x >> 4] += ((s5b_last_out * (int32)s5b_vol) / 15) >> 4;
 +	}
@@ -1957,6 +2586,7 @@ index 00000000..86169150
 +	memset(mmc5_p, 0, sizeof(mmc5_p));
 +	m666v3.reset();
 +    speech12.attach(nullptr, 0);
++    speech12.sampleRate = iNESVoiceRate;
 +    uint64 base = 16ULL + iNESPRGBytes + iNESCHRBytes;
 +    if(MiscROM) {
 +        uint64 packOff = base > M666Voice12::PackOffset ? base : (uint64)M666Voice12::PackOffset;
@@ -2274,6 +2904,7 @@ index 00000000..86169150
 +        return;
 +    }
 +    if (A >= 0x41C3 && A <= 0x41EC) {
++        if (A == 0x41C8 || A == 0x41CF) M666_S5bCatchUp();
 +        M666_Mmc5CatchUp();
 +        m666v3.write((uint16)A, V, mmc5_pcm_en != 0, mmc5_pcm);
 +        M666_Mmc5EvalOut();
@@ -2641,6 +3272,8 @@ index 00000000..86169150
 +}
 +
 +static void M666_Power(void) {
++	memset(lay_r, 0, sizeof(lay_r)); lay_line = -1;
++	AddExState(lay_r, 64, 0, "M6LY");
 +	memset(m666_fpga, 0, 8192);
 +	if (m666_chrram && m666_chrram_size) {
 +		memset(m666_chrram, 0, m666_chrram_size);
@@ -2656,6 +3289,8 @@ index 00000000..86169150
 +	SetReadHandler(0x4090, 0x4097, M666_FdsRead);
 +
 +	// Mapper 666 v2 control registers ($4100-$41C2)
++	SetReadHandler(0x4200, 0x423F, M666_LayerRead);
++	SetWriteHandler(0x4200, 0x423F, M666_LayerWrite);
 +	SetReadHandler(0x4100, 0x41EC, M666_RegRead);
 +	SetWriteHandler(0x4100, 0x41EC, M666_RegWrite);
 +	SetReadHandler(0x41FD, 0x41FE, M666_RegRead);
@@ -2677,6 +3312,7 @@ index 00000000..86169150
 +}
 +
 +static void M666_Reset(void) {
++	lay_r[0] = 0; lay_line = -1;
 +	M666_ResetState();
 +}
 +
@@ -2740,8 +3376,115 @@ index 00000000..86169150
 +
 +	AddExState(M666_StateRegs, ~0, 0, 0);
 +}
+diff --git a/src/boards/mihunche.cpp b/src/boards/mihunche.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/mmc1.cpp b/src/boards/mmc1.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/mmc2and4.cpp b/src/boards/mmc2and4.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/mmc3.cpp b/src/boards/mmc3.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/mmc3.h b/src/boards/mmc3.h
+old mode 100644
+new mode 100755
+diff --git a/src/boards/mmc5.cpp b/src/boards/mmc5.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/n106.cpp b/src/boards/n106.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/n625092.cpp b/src/boards/n625092.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/novel.cpp b/src/boards/novel.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/onebus.cpp b/src/boards/onebus.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/pec-586.cpp b/src/boards/pec-586.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/rt-01.cpp b/src/boards/rt-01.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/sa-9602b.cpp b/src/boards/sa-9602b.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/sachen.cpp b/src/boards/sachen.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/sb-2000.cpp b/src/boards/sb-2000.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/sc-127.cpp b/src/boards/sc-127.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/sheroes.cpp b/src/boards/sheroes.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/sl1632.cpp b/src/boards/sl1632.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/subor.cpp b/src/boards/subor.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/super24.cpp b/src/boards/super24.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/supervision.cpp b/src/boards/supervision.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/t-227-1.cpp b/src/boards/t-227-1.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/t-262.cpp b/src/boards/t-262.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/tengen.cpp b/src/boards/tengen.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/tf-1201.cpp b/src/boards/tf-1201.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/transformer.cpp b/src/boards/transformer.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/unrom512.cpp b/src/boards/unrom512.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/vrc1.cpp b/src/boards/vrc1.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/vrc2and4.cpp b/src/boards/vrc2and4.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/vrc3.cpp b/src/boards/vrc3.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/vrc5.cpp b/src/boards/vrc5.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/vrc6.cpp b/src/boards/vrc6.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/vrc7.cpp b/src/boards/vrc7.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/vrc7p.cpp b/src/boards/vrc7p.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/boards/yoko.cpp b/src/boards/yoko.cpp
+old mode 100644
+new mode 100755
 diff --git a/src/cart.cpp b/src/cart.cpp
-index 73b5d57e..85ec229d 100644
+old mode 100644
+new mode 100755
+index 73b5d57e..2d83f78a
 --- a/src/cart.cpp
 +++ b/src/cart.cpp
 @@ -536,8 +536,10 @@ void FCEU_GeniePower(void) {
@@ -2750,27 +3493,1891 @@ index 73b5d57e..85ec229d 100644
  
 +uint8 *m666_sram=0; uint32 m666_sram_len=0;
  void FCEU_SaveGameSave(CartInfo *LocalHWInfo)
--{
-+{
+ {
 +	return; // libretro: la partida la guarda RetroArch (.srm)
  	if (LocalHWInfo->battery && !LocalHWInfo->SaveGame.empty())
  	{
  		FILE *sp;
-@@ -566,7 +568,8 @@ void FCEU_SaveGameSave(CartInfo *LocalHWInfo)
- int disableBatteryLoading = 0;
+@@ -567,6 +569,7 @@ int disableBatteryLoading = 0;
  
  void FCEU_LoadGameSave(CartInfo *LocalHWInfo)
--{
-+{
+ {
 +	if(LocalHWInfo->battery && !LocalHWInfo->SaveGame.empty()){ m666_sram=LocalHWInfo->SaveGame[0].bufptr; m666_sram_len=LocalHWInfo->SaveGame[0].buflen; }
  	if (LocalHWInfo->battery && !LocalHWInfo->SaveGame.empty() && !disableBatteryLoading)
  	{
  		FILE *sp;
+diff --git a/src/cart.h b/src/cart.h
+old mode 100644
+new mode 100755
+diff --git a/src/cheat.cpp b/src/cheat.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/cheat.h b/src/cheat.h
+old mode 100644
+new mode 100755
+diff --git a/src/conddebug.cpp b/src/conddebug.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/conddebug.h b/src/conddebug.h
+old mode 100644
+new mode 100755
+diff --git a/src/config.cpp b/src/config.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/debug.cpp b/src/debug.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/debug.h b/src/debug.h
+old mode 100644
+new mode 100755
+diff --git a/src/debugsymboltable.cpp b/src/debugsymboltable.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/debugsymboltable.h b/src/debugsymboltable.h
+old mode 100644
+new mode 100755
+diff --git a/src/drawing.cpp b/src/drawing.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drawing.h b/src/drawing.h
+old mode 100644
+new mode 100755
+diff --git a/src/driver.h b/src/driver.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/.qmake.stash b/src/drivers/Qt/.qmake.stash
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/AboutWindow.cpp b/src/drivers/Qt/AboutWindow.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/AboutWindow.h b/src/drivers/Qt/AboutWindow.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/AudioDriverInterface.cpp b/src/drivers/Qt/AudioDriverInterface.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/AudioDriverInterface.h b/src/drivers/Qt/AudioDriverInterface.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/AudioDriverManager.cpp b/src/drivers/Qt/AudioDriverManager.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/AudioDriverQt.cpp b/src/drivers/Qt/AudioDriverQt.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/AudioDriverQt.h b/src/drivers/Qt/AudioDriverQt.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/AudioDriverSDL.cpp b/src/drivers/Qt/AudioDriverSDL.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/AudioDriverSDL.h b/src/drivers/Qt/AudioDriverSDL.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/AviRecord.cpp b/src/drivers/Qt/AviRecord.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/AviRecord.h b/src/drivers/Qt/AviRecord.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/AviRiffViewer.cpp b/src/drivers/Qt/AviRiffViewer.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/AviRiffViewer.h b/src/drivers/Qt/AviRiffViewer.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/BoardControl.cpp b/src/drivers/Qt/BoardControl.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/BoardControl.h b/src/drivers/Qt/BoardControl.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/CheatsConf.cpp b/src/drivers/Qt/CheatsConf.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/CheatsConf.h b/src/drivers/Qt/CheatsConf.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/CodeDataLogger.cpp b/src/drivers/Qt/CodeDataLogger.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/CodeDataLogger.h b/src/drivers/Qt/CodeDataLogger.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ColorMenu.cpp b/src/drivers/Qt/ColorMenu.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ColorMenu.h b/src/drivers/Qt/ColorMenu.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleDebugger.cpp b/src/drivers/Qt/ConsoleDebugger.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleDebugger.h b/src/drivers/Qt/ConsoleDebugger.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleSoundConf.cpp b/src/drivers/Qt/ConsoleSoundConf.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleSoundConf.h b/src/drivers/Qt/ConsoleSoundConf.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleTextOverlay.cpp b/src/drivers/Qt/ConsoleTextOverlay.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleTextOverlay.h b/src/drivers/Qt/ConsoleTextOverlay.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleUtilities.cpp b/src/drivers/Qt/ConsoleUtilities.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleUtilities.h b/src/drivers/Qt/ConsoleUtilities.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleVideoConf.cpp b/src/drivers/Qt/ConsoleVideoConf.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleVideoConf.h b/src/drivers/Qt/ConsoleVideoConf.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleViewerGL.cpp b/src/drivers/Qt/ConsoleViewerGL.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleViewerGL.h b/src/drivers/Qt/ConsoleViewerGL.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleViewerInterface.cpp b/src/drivers/Qt/ConsoleViewerInterface.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleViewerInterface.h b/src/drivers/Qt/ConsoleViewerInterface.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleViewerQWidget.cpp b/src/drivers/Qt/ConsoleViewerQWidget.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleViewerQWidget.h b/src/drivers/Qt/ConsoleViewerQWidget.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleViewerSDL.cpp b/src/drivers/Qt/ConsoleViewerSDL.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleViewerSDL.h b/src/drivers/Qt/ConsoleViewerSDL.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleViewerVulkan.cpp b/src/drivers/Qt/ConsoleViewerVulkan.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleViewerVulkan.h b/src/drivers/Qt/ConsoleViewerVulkan.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleWindow.cpp b/src/drivers/Qt/ConsoleWindow.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ConsoleWindow.h b/src/drivers/Qt/ConsoleWindow.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/FamilyKeyboard.cpp b/src/drivers/Qt/FamilyKeyboard.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/FamilyKeyboard.h b/src/drivers/Qt/FamilyKeyboard.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/FrameTimingStats.cpp b/src/drivers/Qt/FrameTimingStats.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/FrameTimingStats.h b/src/drivers/Qt/FrameTimingStats.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GameGenie.cpp b/src/drivers/Qt/GameGenie.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GameGenie.h b/src/drivers/Qt/GameGenie.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GamePadConf.cpp b/src/drivers/Qt/GamePadConf.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GamePadConf.h b/src/drivers/Qt/GamePadConf.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GamePadEvents.cpp b/src/drivers/Qt/GamePadEvents.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GamePadEvents.h b/src/drivers/Qt/GamePadEvents.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GamePadFileBrowser.cpp b/src/drivers/Qt/GamePadFileBrowser.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GamePadFileBrowser.h b/src/drivers/Qt/GamePadFileBrowser.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GamePadMenuBrowser.cpp b/src/drivers/Qt/GamePadMenuBrowser.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GamePadMenuBrowser.h b/src/drivers/Qt/GamePadMenuBrowser.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GamePadNavigator.cpp b/src/drivers/Qt/GamePadNavigator.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GamePadNavigator.h b/src/drivers/Qt/GamePadNavigator.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GuiConf.cpp b/src/drivers/Qt/GuiConf.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/GuiConf.h b/src/drivers/Qt/GuiConf.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/HelpPages.cpp b/src/drivers/Qt/HelpPages.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/HelpPages.h b/src/drivers/Qt/HelpPages.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/HexEditor.cpp b/src/drivers/Qt/HexEditor.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/HexEditor.h b/src/drivers/Qt/HexEditor.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/HotKeyConf.cpp b/src/drivers/Qt/HotKeyConf.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/HotKeyConf.h b/src/drivers/Qt/HotKeyConf.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/InputConf.cpp b/src/drivers/Qt/InputConf.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/InputConf.h b/src/drivers/Qt/InputConf.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/LuaConsoleOutput.cpp b/src/drivers/Qt/LuaConsoleOutput.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/LuaConsoleOutput.h b/src/drivers/Qt/LuaConsoleOutput.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/LuaControl.cpp b/src/drivers/Qt/LuaControl.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/LuaControl.h b/src/drivers/Qt/LuaControl.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/LuaSourceDebugger.cpp b/src/drivers/Qt/LuaSourceDebugger.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/LuaSourceDebugger.h b/src/drivers/Qt/LuaSourceDebugger.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/MovieOptions.cpp b/src/drivers/Qt/MovieOptions.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/MovieOptions.h b/src/drivers/Qt/MovieOptions.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/MoviePlay.cpp b/src/drivers/Qt/MoviePlay.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/MoviePlay.h b/src/drivers/Qt/MoviePlay.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/MovieRecord.cpp b/src/drivers/Qt/MovieRecord.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/MovieRecord.h b/src/drivers/Qt/MovieRecord.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/MsgLogViewer.cpp b/src/drivers/Qt/MsgLogViewer.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/MsgLogViewer.h b/src/drivers/Qt/MsgLogViewer.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/NameTableViewer.cpp b/src/drivers/Qt/NameTableViewer.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/NameTableViewer.h b/src/drivers/Qt/NameTableViewer.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/NetPlay.cpp b/src/drivers/Qt/NetPlay.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/NetPlay.h b/src/drivers/Qt/NetPlay.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/NetPlayMsgDef.h b/src/drivers/Qt/NetPlayMsgDef.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/PaletteConf.cpp b/src/drivers/Qt/PaletteConf.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/PaletteConf.h b/src/drivers/Qt/PaletteConf.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/PaletteEditor.cpp b/src/drivers/Qt/PaletteEditor.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/PaletteEditor.h b/src/drivers/Qt/PaletteEditor.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ProfilerCapture.cpp b/src/drivers/Qt/ProfilerCapture.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ProfilerCapture.h b/src/drivers/Qt/ProfilerCapture.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ProfilerCaptureFile.cpp b/src/drivers/Qt/ProfilerCaptureFile.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ProfilerCaptureFile.h b/src/drivers/Qt/ProfilerCaptureFile.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ProfilerCaptureFormat.h b/src/drivers/Qt/ProfilerCaptureFormat.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ProfilerDialog.cpp b/src/drivers/Qt/ProfilerDialog.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ProfilerDialog.h b/src/drivers/Qt/ProfilerDialog.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ProfilerViewer.cpp b/src/drivers/Qt/ProfilerViewer.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ProfilerViewer.h b/src/drivers/Qt/ProfilerViewer.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/QtScriptManager.cpp b/src/drivers/Qt/QtScriptManager.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/QtScriptManager.h b/src/drivers/Qt/QtScriptManager.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RamSearch.cpp b/src/drivers/Qt/RamSearch.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RamSearch.h b/src/drivers/Qt/RamSearch.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RamWatch.cpp b/src/drivers/Qt/RamWatch.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RamWatch.h b/src/drivers/Qt/RamWatch.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/RetroAchievements.cpp b/src/drivers/Qt/RetroAchievements/RetroAchievements.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/RetroAchievements.h b/src/drivers/Qt/RetroAchievements/RetroAchievements.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/RetroAchievementsConf.cpp b/src/drivers/Qt/RetroAchievements/RetroAchievementsConf.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/RetroAchievementsConf.h b/src/drivers/Qt/RetroAchievements/RetroAchievementsConf.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/RetroAchievementsImages.cpp b/src/drivers/Qt/RetroAchievements/RetroAchievementsImages.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/RetroAchievementsImages.h b/src/drivers/Qt/RetroAchievements/RetroAchievementsImages.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/RetroAchievementsList.cpp b/src/drivers/Qt/RetroAchievements/RetroAchievementsList.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/RetroAchievementsList.h b/src/drivers/Qt/RetroAchievements/RetroAchievementsList.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/RetroAchievementsOverlay.cpp b/src/drivers/Qt/RetroAchievements/RetroAchievementsOverlay.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/RetroAchievementsOverlay.h b/src/drivers/Qt/RetroAchievements/RetroAchievementsOverlay.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/RetroAchievementsToast.cpp b/src/drivers/Qt/RetroAchievements/RetroAchievementsToast.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/RetroAchievementsToast.h b/src/drivers/Qt/RetroAchievements/RetroAchievementsToast.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/ra-icon.png b/src/drivers/Qt/RetroAchievements/ra-icon.png
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/ra-logo.png b/src/drivers/Qt/RetroAchievements/ra-logo.png
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/RetroAchievements/retroachievements.qrc b/src/drivers/Qt/RetroAchievements/retroachievements.qrc
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/SplashScreen.cpp b/src/drivers/Qt/SplashScreen.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/SplashScreen.h b/src/drivers/Qt/SplashScreen.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/StateRecorderConf.cpp b/src/drivers/Qt/StateRecorderConf.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/StateRecorderConf.h b/src/drivers/Qt/StateRecorderConf.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/StateRecorderTimeline.cpp b/src/drivers/Qt/StateRecorderTimeline.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/StateRecorderTimeline.h b/src/drivers/Qt/StateRecorderTimeline.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/StateSlotViewer.cpp b/src/drivers/Qt/StateSlotViewer.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/StateSlotViewer.h b/src/drivers/Qt/StateSlotViewer.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/SymbolicDebug.cpp b/src/drivers/Qt/SymbolicDebug.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/SymbolicDebug.h b/src/drivers/Qt/SymbolicDebug.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/TasColors.h b/src/drivers/Qt/TasEditor/TasColors.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/TasEditorWindow.cpp b/src/drivers/Qt/TasEditor/TasEditorWindow.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/TasEditorWindow.h b/src/drivers/Qt/TasEditor/TasEditorWindow.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/bookmark.cpp b/src/drivers/Qt/TasEditor/bookmark.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/bookmark.h b/src/drivers/Qt/TasEditor/bookmark.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/bookmarks.cpp b/src/drivers/Qt/TasEditor/bookmarks.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/bookmarks.h b/src/drivers/Qt/TasEditor/bookmarks.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/branches.cpp b/src/drivers/Qt/TasEditor/branches.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/branches.h b/src/drivers/Qt/TasEditor/branches.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/greenzone.cpp b/src/drivers/Qt/TasEditor/greenzone.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/greenzone.h b/src/drivers/Qt/TasEditor/greenzone.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/history.cpp b/src/drivers/Qt/TasEditor/history.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/history.h b/src/drivers/Qt/TasEditor/history.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/inputlog.cpp b/src/drivers/Qt/TasEditor/inputlog.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/inputlog.h b/src/drivers/Qt/TasEditor/inputlog.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/laglog.cpp b/src/drivers/Qt/TasEditor/laglog.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/laglog.h b/src/drivers/Qt/TasEditor/laglog.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/markers.cpp b/src/drivers/Qt/TasEditor/markers.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/markers.h b/src/drivers/Qt/TasEditor/markers.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/markers_manager.cpp b/src/drivers/Qt/TasEditor/markers_manager.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/markers_manager.h b/src/drivers/Qt/TasEditor/markers_manager.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/playback.cpp b/src/drivers/Qt/TasEditor/playback.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/playback.h b/src/drivers/Qt/TasEditor/playback.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/recorder.cpp b/src/drivers/Qt/TasEditor/recorder.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/recorder.h b/src/drivers/Qt/TasEditor/recorder.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/selection.cpp b/src/drivers/Qt/TasEditor/selection.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/selection.h b/src/drivers/Qt/TasEditor/selection.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/snapshot.cpp b/src/drivers/Qt/TasEditor/snapshot.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/snapshot.h b/src/drivers/Qt/TasEditor/snapshot.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/splicer.cpp b/src/drivers/Qt/TasEditor/splicer.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/splicer.h b/src/drivers/Qt/TasEditor/splicer.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/taseditor_config.cpp b/src/drivers/Qt/TasEditor/taseditor_config.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/taseditor_config.h b/src/drivers/Qt/TasEditor/taseditor_config.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/taseditor_lua.cpp b/src/drivers/Qt/TasEditor/taseditor_lua.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/taseditor_lua.h b/src/drivers/Qt/TasEditor/taseditor_lua.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/taseditor_project.cpp b/src/drivers/Qt/TasEditor/taseditor_project.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TasEditor/taseditor_project.h b/src/drivers/Qt/TasEditor/taseditor_project.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TestServer.cpp b/src/drivers/Qt/TestServer.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TestServer.h b/src/drivers/Qt/TestServer.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TextOverlayDisplay.cpp b/src/drivers/Qt/TextOverlayDisplay.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TextOverlayDisplay.h b/src/drivers/Qt/TextOverlayDisplay.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TextOverlayFont.h b/src/drivers/Qt/TextOverlayFont.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TimingConf.cpp b/src/drivers/Qt/TimingConf.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TimingConf.h b/src/drivers/Qt/TimingConf.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TraceLogger.cpp b/src/drivers/Qt/TraceLogger.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/TraceLogger.h b/src/drivers/Qt/TraceLogger.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/WindowLayoutManager.cpp b/src/drivers/Qt/WindowLayoutManager.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/WindowLayoutManager.h b/src/drivers/Qt/WindowLayoutManager.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/avi/avi-utils.cpp b/src/drivers/Qt/avi/avi-utils.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/avi/fileio.cpp b/src/drivers/Qt/avi/fileio.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/avi/gwavi.cpp b/src/drivers/Qt/avi/gwavi.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/avi/gwavi.h b/src/drivers/Qt/avi/gwavi.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/config.cpp b/src/drivers/Qt/config.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/config.h b/src/drivers/Qt/config.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/dface.h b/src/drivers/Qt/dface.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/fceuWrapper.cpp b/src/drivers/Qt/fceuWrapper.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/fceuWrapper.h b/src/drivers/Qt/fceuWrapper.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/fceux_git_info.h b/src/drivers/Qt/fceux_git_info.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/iNesHeaderEditor.cpp b/src/drivers/Qt/iNesHeaderEditor.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/iNesHeaderEditor.h b/src/drivers/Qt/iNesHeaderEditor.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/input.cpp b/src/drivers/Qt/input.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/input.h b/src/drivers/Qt/input.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/keyscan.cpp b/src/drivers/Qt/keyscan.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/keyscan.h b/src/drivers/Qt/keyscan.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/main.cpp b/src/drivers/Qt/main.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/main.h b/src/drivers/Qt/main.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/nes_shm.cpp b/src/drivers/Qt/nes_shm.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/nes_shm.h b/src/drivers/Qt/nes_shm.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ppuViewer.cpp b/src/drivers/Qt/ppuViewer.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/ppuViewer.h b/src/drivers/Qt/ppuViewer.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/readme.md b/src/drivers/Qt/readme.md
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/sdl-joystick.cpp b/src/drivers/Qt/sdl-joystick.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/sdl-joystick.h b/src/drivers/Qt/sdl-joystick.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/sdl-throttle.cpp b/src/drivers/Qt/sdl-throttle.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/sdl-video.cpp b/src/drivers/Qt/sdl-video.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/sdl-video.h b/src/drivers/Qt/sdl-video.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/sdl.h b/src/drivers/Qt/sdl.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/throttle.h b/src/drivers/Qt/throttle.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/unix-netplay.cpp b/src/drivers/Qt/unix-netplay.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/Qt/unix-netplay.h b/src/drivers/Qt/unix-netplay.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/args.cpp b/src/drivers/common/args.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/args.h b/src/drivers/common/args.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/cheat.cpp b/src/drivers/common/cheat.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/cheat.h b/src/drivers/common/cheat.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/config.cpp b/src/drivers/common/config.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/config.h b/src/drivers/common/config.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/configSys.cpp b/src/drivers/common/configSys.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/configSys.h b/src/drivers/common/configSys.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/hq2x.cpp b/src/drivers/common/hq2x.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/hq2x.h b/src/drivers/common/hq2x.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/hq3x.cpp b/src/drivers/common/hq3x.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/hq3x.h b/src/drivers/common/hq3x.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/nes_ntsc.c b/src/drivers/common/nes_ntsc.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/nes_ntsc.h b/src/drivers/common/nes_ntsc.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/nes_ntsc_config.h b/src/drivers/common/nes_ntsc_config.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/nes_ntsc_impl.h b/src/drivers/common/nes_ntsc_impl.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/os_utils.cpp b/src/drivers/common/os_utils.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/os_utils.h b/src/drivers/common/os_utils.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/scale2x.cpp b/src/drivers/common/scale2x.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/scale2x.h b/src/drivers/common/scale2x.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/scale3x.cpp b/src/drivers/common/scale3x.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/scale3x.h b/src/drivers/common/scale3x.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/scalebit.cpp b/src/drivers/common/scalebit.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/scalebit.h b/src/drivers/common/scalebit.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/vidblit.cpp b/src/drivers/common/vidblit.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/common/vidblit.h b/src/drivers/common/vidblit.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/videolog/nesvideos-piece.cpp b/src/drivers/videolog/nesvideos-piece.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/videolog/nesvideos-piece.h b/src/drivers/videolog/nesvideos-piece.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/videolog/quantize.h b/src/drivers/videolog/quantize.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/videolog/rgbtorgb.cpp b/src/drivers/videolog/rgbtorgb.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/videolog/rgbtorgb.h b/src/drivers/videolog/rgbtorgb.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/videolog/simd.h b/src/drivers/videolog/simd.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/7z.dll b/src/drivers/win/7z.dll
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/7z_64.dll b/src/drivers/win/7z_64.dll
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/7zip/IArchive.h b/src/drivers/win/7zip/IArchive.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/7zip/IProgress.h b/src/drivers/win/7zip/IProgress.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/7zip/IStream.h b/src/drivers/win/7zip/IStream.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/7zip/MyUnknown.h b/src/drivers/win/7zip/MyUnknown.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/7zip/PropID.h b/src/drivers/win/7zip/PropID.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/7zip/Types.h b/src/drivers/win/7zip/Types.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/7zip/readme.txt b/src/drivers/win/7zip/readme.txt
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/OutputDS.cpp b/src/drivers/win/OutputDS.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/TraceFileWriter.h b/src/drivers/win/TraceFileWriter.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/Win32InputBox.cpp b/src/drivers/win/Win32InputBox.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/Win32InputBox.h b/src/drivers/win/Win32InputBox.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/afxres.h b/src/drivers/win/afxres.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/archive.cpp b/src/drivers/win/archive.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/archive.h b/src/drivers/win/archive.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/args.cpp b/src/drivers/win/args.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/args.h b/src/drivers/win/args.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/aviout.cpp b/src/drivers/win/aviout.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/cdlogger.cpp b/src/drivers/win/cdlogger.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/cdlogger.h b/src/drivers/win/cdlogger.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/cheat.cpp b/src/drivers/win/cheat.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/cheat.h b/src/drivers/win/cheat.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/common.cpp b/src/drivers/win/common.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/common.h b/src/drivers/win/common.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/config.cpp b/src/drivers/win/config.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/config.h b/src/drivers/win/config.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/debug.h b/src/drivers/win/debug.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/debugger.cpp b/src/drivers/win/debugger.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/debugger.h b/src/drivers/win/debugger.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/debuggersp.cpp b/src/drivers/win/debuggersp.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/debuggersp.h b/src/drivers/win/debuggersp.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directories.cpp b/src/drivers/win/directories.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directories.h b/src/drivers/win/directories.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/ddraw.h b/src/drivers/win/directx/ddraw.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/ddraw.lib b/src/drivers/win/directx/ddraw.lib
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/dinput.h b/src/drivers/win/directx/dinput.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/dinput.lib b/src/drivers/win/directx/dinput.lib
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/dsound.h b/src/drivers/win/directx/dsound.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/dsound.lib b/src/drivers/win/directx/dsound.lib
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/dxguid.lib b/src/drivers/win/directx/dxguid.lib
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/x64/ddraw.h b/src/drivers/win/directx/x64/ddraw.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/x64/ddraw.lib b/src/drivers/win/directx/x64/ddraw.lib
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/x64/dinput.h b/src/drivers/win/directx/x64/dinput.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/x64/dinput.lib b/src/drivers/win/directx/x64/dinput.lib
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/x64/dsound.h b/src/drivers/win/directx/x64/dsound.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/x64/dsound.lib b/src/drivers/win/directx/x64/dsound.lib
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/x64/dxguid.lib b/src/drivers/win/directx/x64/dxguid.lib
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/directx/x64/source.txt b/src/drivers/win/directx/x64/source.txt
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/fceu_x86.manifest b/src/drivers/win/fceu_x86.manifest
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/gui.cpp b/src/drivers/win/gui.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/gui.h b/src/drivers/win/gui.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/guiconfig.cpp b/src/drivers/win/guiconfig.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/guiconfig.h b/src/drivers/win/guiconfig.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/header_editor.cpp b/src/drivers/win/header_editor.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/header_editor.h b/src/drivers/win/header_editor.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/help.cpp b/src/drivers/win/help.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/help.h b/src/drivers/win/help.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/input.cpp b/src/drivers/win/input.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/input.h b/src/drivers/win/input.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/joystick.cpp b/src/drivers/win/joystick.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/joystick.h b/src/drivers/win/joystick.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/keyboard.cpp b/src/drivers/win/keyboard.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/keyboard.h b/src/drivers/win/keyboard.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/keyscan.h b/src/drivers/win/keyscan.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/log.cpp b/src/drivers/win/log.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/log.h b/src/drivers/win/log.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/include/lauxlib.h b/src/drivers/win/lua/include/lauxlib.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/include/llimits.h b/src/drivers/win/lua/include/llimits.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/include/lmem.h b/src/drivers/win/lua/include/lmem.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/include/lobject.h b/src/drivers/win/lua/include/lobject.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/include/lstate.h b/src/drivers/win/lua/include/lstate.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/include/ltm.h b/src/drivers/win/lua/include/ltm.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/include/lua.h b/src/drivers/win/lua/include/lua.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/include/lua.hpp b/src/drivers/win/lua/include/lua.hpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/include/luaconf.h b/src/drivers/win/lua/include/luaconf.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/include/lualib.h b/src/drivers/win/lua/include/lualib.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/include/lzio.h b/src/drivers/win/lua/include/lzio.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/luaperks.txt b/src/drivers/win/lua/luaperks.txt
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/win32/lua5.1.dll b/src/drivers/win/lua/win32/lua5.1.dll
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/win32/lua51.dll b/src/drivers/win/lua/win32/lua51.dll
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/win32/lua51.lib b/src/drivers/win/lua/win32/lua51.lib
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/win32/luaperks.lib b/src/drivers/win/lua/win32/luaperks.lib
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/x64/lua5.1.dll b/src/drivers/win/lua/x64/lua5.1.dll
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/x64/lua51.dll b/src/drivers/win/lua/x64/lua51.dll
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/x64/lua51.lib b/src/drivers/win/lua/x64/lua51.lib
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/lua/x64/luaperks.lib b/src/drivers/win/lua/x64/luaperks.lib
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/luaconsole.cpp b/src/drivers/win/luaconsole.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/main.cpp b/src/drivers/win/main.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/main.h b/src/drivers/win/main.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/mapinput.cpp b/src/drivers/win/mapinput.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/mapinput.h b/src/drivers/win/mapinput.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/memview.cpp b/src/drivers/win/memview.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/memview.h b/src/drivers/win/memview.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/memviewsp.cpp b/src/drivers/win/memviewsp.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/memviewsp.h b/src/drivers/win/memviewsp.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/memwatch.cpp b/src/drivers/win/memwatch.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/memwatch.h b/src/drivers/win/memwatch.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/monitor.cpp b/src/drivers/win/monitor.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/monitor.h b/src/drivers/win/monitor.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/movieoptions.cpp b/src/drivers/win/movieoptions.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/movieoptions.h b/src/drivers/win/movieoptions.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/netplay.cpp b/src/drivers/win/netplay.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/netplay.h b/src/drivers/win/netplay.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/ntview.cpp b/src/drivers/win/ntview.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/ntview.h b/src/drivers/win/ntview.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/oakra.h b/src/drivers/win/oakra.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/palette.cpp b/src/drivers/win/palette.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/palette.h b/src/drivers/win/palette.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/ppuview.cpp b/src/drivers/win/ppuview.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/ppuview.h b/src/drivers/win/ppuview.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/pref.cpp b/src/drivers/win/pref.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/pref.h b/src/drivers/win/pref.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/ram_search.cpp b/src/drivers/win/ram_search.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/ram_search.h b/src/drivers/win/ram_search.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/ramwatch.cpp b/src/drivers/win/ramwatch.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/ramwatch.h b/src/drivers/win/ramwatch.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/replay.cpp b/src/drivers/win/replay.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/replay.h b/src/drivers/win/replay.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res.rc b/src/drivers/win/res.rc
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/branch_spritesheet.bmp b/src/drivers/win/res/branch_spritesheet.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/taseditor-icon.ico b/src/drivers/win/res/taseditor-icon.ico
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/taseditor-icon32.ico b/src/drivers/win/res/taseditor-icon32.ico
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_0.bmp b/src/drivers/win/res/te_0.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_0_selected.bmp b/src/drivers/win/res/te_0_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_1.bmp b/src/drivers/win/res/te_1.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_10.bmp b/src/drivers/win/res/te_10.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_10_selected.bmp b/src/drivers/win/res/te_10_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_11.bmp b/src/drivers/win/res/te_11.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_11_selected.bmp b/src/drivers/win/res/te_11_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_12.bmp b/src/drivers/win/res/te_12.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_12_selected.bmp b/src/drivers/win/res/te_12_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_13.bmp b/src/drivers/win/res/te_13.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_13_selected.bmp b/src/drivers/win/res/te_13_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_14.bmp b/src/drivers/win/res/te_14.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_14_selected.bmp b/src/drivers/win/res/te_14_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_15.bmp b/src/drivers/win/res/te_15.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_15_selected.bmp b/src/drivers/win/res/te_15_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_16.bmp b/src/drivers/win/res/te_16.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_16_selected.bmp b/src/drivers/win/res/te_16_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_17.bmp b/src/drivers/win/res/te_17.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_17_selected.bmp b/src/drivers/win/res/te_17_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_18.bmp b/src/drivers/win/res/te_18.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_18_selected.bmp b/src/drivers/win/res/te_18_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_19.bmp b/src/drivers/win/res/te_19.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_19_selected.bmp b/src/drivers/win/res/te_19_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_1_selected.bmp b/src/drivers/win/res/te_1_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_2.bmp b/src/drivers/win/res/te_2.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_2_selected.bmp b/src/drivers/win/res/te_2_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_3.bmp b/src/drivers/win/res/te_3.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_3_selected.bmp b/src/drivers/win/res/te_3_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_4.bmp b/src/drivers/win/res/te_4.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_4_selected.bmp b/src/drivers/win/res/te_4_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_5.bmp b/src/drivers/win/res/te_5.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_5_selected.bmp b/src/drivers/win/res/te_5_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_6.bmp b/src/drivers/win/res/te_6.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_6_selected.bmp b/src/drivers/win/res/te_6_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_7.bmp b/src/drivers/win/res/te_7.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_7_selected.bmp b/src/drivers/win/res/te_7_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_8.bmp b/src/drivers/win/res/te_8.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_8_selected.bmp b/src/drivers/win/res/te_8_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_9.bmp b/src/drivers/win/res/te_9.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_9_selected.bmp b/src/drivers/win/res/te_9_selected.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_arrow.bmp b/src/drivers/win/res/te_arrow.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_green_arrow.bmp b/src/drivers/win/res/te_green_arrow.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_green_blue_arrow.bmp b/src/drivers/win/res/te_green_blue_arrow.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_0.bmp b/src/drivers/win/res/te_piano_0.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_0_lostpos.bmp b/src/drivers/win/res/te_piano_0_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_0_playback.bmp b/src/drivers/win/res/te_piano_0_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_1.bmp b/src/drivers/win/res/te_piano_1.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_10.bmp b/src/drivers/win/res/te_piano_10.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_10_lostpos.bmp b/src/drivers/win/res/te_piano_10_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_10_playback.bmp b/src/drivers/win/res/te_piano_10_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_11.bmp b/src/drivers/win/res/te_piano_11.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_11_lostpos.bmp b/src/drivers/win/res/te_piano_11_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_11_playback.bmp b/src/drivers/win/res/te_piano_11_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_12.bmp b/src/drivers/win/res/te_piano_12.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_12_lostpos.bmp b/src/drivers/win/res/te_piano_12_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_12_playback.bmp b/src/drivers/win/res/te_piano_12_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_13.bmp b/src/drivers/win/res/te_piano_13.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_13_lostpos.bmp b/src/drivers/win/res/te_piano_13_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_13_playback.bmp b/src/drivers/win/res/te_piano_13_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_14.bmp b/src/drivers/win/res/te_piano_14.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_14_lostpos.bmp b/src/drivers/win/res/te_piano_14_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_14_playback.bmp b/src/drivers/win/res/te_piano_14_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_15.bmp b/src/drivers/win/res/te_piano_15.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_15_lostpos.bmp b/src/drivers/win/res/te_piano_15_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_15_playback.bmp b/src/drivers/win/res/te_piano_15_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_16.bmp b/src/drivers/win/res/te_piano_16.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_16_lostpos.bmp b/src/drivers/win/res/te_piano_16_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_16_playback.bmp b/src/drivers/win/res/te_piano_16_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_17.bmp b/src/drivers/win/res/te_piano_17.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_17_lostpos.bmp b/src/drivers/win/res/te_piano_17_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_17_playback.bmp b/src/drivers/win/res/te_piano_17_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_18.bmp b/src/drivers/win/res/te_piano_18.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_18_lostpos.bmp b/src/drivers/win/res/te_piano_18_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_18_playback.bmp b/src/drivers/win/res/te_piano_18_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_19.bmp b/src/drivers/win/res/te_piano_19.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_19_lostpos.bmp b/src/drivers/win/res/te_piano_19_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_19_playback.bmp b/src/drivers/win/res/te_piano_19_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_1_lostpos.bmp b/src/drivers/win/res/te_piano_1_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_1_playback.bmp b/src/drivers/win/res/te_piano_1_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_2.bmp b/src/drivers/win/res/te_piano_2.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_2_lostpos.bmp b/src/drivers/win/res/te_piano_2_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_2_playback.bmp b/src/drivers/win/res/te_piano_2_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_3.bmp b/src/drivers/win/res/te_piano_3.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_3_lostpos.bmp b/src/drivers/win/res/te_piano_3_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_3_playback.bmp b/src/drivers/win/res/te_piano_3_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_4.bmp b/src/drivers/win/res/te_piano_4.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_4_lostpos.bmp b/src/drivers/win/res/te_piano_4_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_4_playback.bmp b/src/drivers/win/res/te_piano_4_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_5.bmp b/src/drivers/win/res/te_piano_5.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_5_lostpos.bmp b/src/drivers/win/res/te_piano_5_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_5_playback.bmp b/src/drivers/win/res/te_piano_5_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_6.bmp b/src/drivers/win/res/te_piano_6.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_6_lostpos.bmp b/src/drivers/win/res/te_piano_6_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_6_playback.bmp b/src/drivers/win/res/te_piano_6_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_7.bmp b/src/drivers/win/res/te_piano_7.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_7_lostpos.bmp b/src/drivers/win/res/te_piano_7_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_7_playback.bmp b/src/drivers/win/res/te_piano_7_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_8.bmp b/src/drivers/win/res/te_piano_8.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_8_lostpos.bmp b/src/drivers/win/res/te_piano_8_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_8_playback.bmp b/src/drivers/win/res/te_piano_8_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_9.bmp b/src/drivers/win/res/te_piano_9.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_9_lostpos.bmp b/src/drivers/win/res/te_piano_9_lostpos.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/res/te_piano_9_playback.bmp b/src/drivers/win/res/te_piano_9_playback.bmp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/resource.h b/src/drivers/win/resource.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/sound.cpp b/src/drivers/win/sound.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/sound.h b/src/drivers/win/sound.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/state.cpp b/src/drivers/win/state.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/state.h b/src/drivers/win/state.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor.cpp b/src/drivers/win/taseditor.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor.h b/src/drivers/win/taseditor.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/bookmark.cpp b/src/drivers/win/taseditor/bookmark.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/bookmark.h b/src/drivers/win/taseditor/bookmark.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/bookmarks.cpp b/src/drivers/win/taseditor/bookmarks.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/bookmarks.h b/src/drivers/win/taseditor/bookmarks.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/branches.cpp b/src/drivers/win/taseditor/branches.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/branches.h b/src/drivers/win/taseditor/branches.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/editor.cpp b/src/drivers/win/taseditor/editor.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/editor.h b/src/drivers/win/taseditor/editor.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/greenzone.cpp b/src/drivers/win/taseditor/greenzone.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/greenzone.h b/src/drivers/win/taseditor/greenzone.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/history.cpp b/src/drivers/win/taseditor/history.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/history.h b/src/drivers/win/taseditor/history.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/inputlog.cpp b/src/drivers/win/taseditor/inputlog.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/inputlog.h b/src/drivers/win/taseditor/inputlog.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/laglog.cpp b/src/drivers/win/taseditor/laglog.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/laglog.h b/src/drivers/win/taseditor/laglog.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/markers.cpp b/src/drivers/win/taseditor/markers.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/markers.h b/src/drivers/win/taseditor/markers.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/markers_manager.cpp b/src/drivers/win/taseditor/markers_manager.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/markers_manager.h b/src/drivers/win/taseditor/markers_manager.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/piano_roll.cpp b/src/drivers/win/taseditor/piano_roll.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/piano_roll.h b/src/drivers/win/taseditor/piano_roll.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/playback.cpp b/src/drivers/win/taseditor/playback.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/playback.h b/src/drivers/win/taseditor/playback.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/popup_display.cpp b/src/drivers/win/taseditor/popup_display.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/popup_display.h b/src/drivers/win/taseditor/popup_display.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/recorder.cpp b/src/drivers/win/taseditor/recorder.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/recorder.h b/src/drivers/win/taseditor/recorder.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/selection.cpp b/src/drivers/win/taseditor/selection.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/selection.h b/src/drivers/win/taseditor/selection.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/snapshot.cpp b/src/drivers/win/taseditor/snapshot.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/snapshot.h b/src/drivers/win/taseditor/snapshot.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/splicer.cpp b/src/drivers/win/taseditor/splicer.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/splicer.h b/src/drivers/win/taseditor/splicer.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/taseditor_config.cpp b/src/drivers/win/taseditor/taseditor_config.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/taseditor_config.h b/src/drivers/win/taseditor/taseditor_config.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/taseditor_lua.cpp b/src/drivers/win/taseditor/taseditor_lua.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/taseditor_lua.h b/src/drivers/win/taseditor/taseditor_lua.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/taseditor_project.cpp b/src/drivers/win/taseditor/taseditor_project.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/taseditor_project.h b/src/drivers/win/taseditor/taseditor_project.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/taseditor_window.cpp b/src/drivers/win/taseditor/taseditor_window.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/taseditor/taseditor_window.h b/src/drivers/win/taseditor/taseditor_window.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/texthook.cpp b/src/drivers/win/texthook.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/texthook.h b/src/drivers/win/texthook.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/throttle.cpp b/src/drivers/win/throttle.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/throttle.h b/src/drivers/win/throttle.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/timing.cpp b/src/drivers/win/timing.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/timing.h b/src/drivers/win/timing.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/tracer.cpp b/src/drivers/win/tracer.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/tracer.h b/src/drivers/win/tracer.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/video.cpp b/src/drivers/win/video.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/video.h b/src/drivers/win/video.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/wave.cpp b/src/drivers/win/wave.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/wave.h b/src/drivers/win/wave.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/window.cpp b/src/drivers/win/window.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/window.h b/src/drivers/win/window.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/adler32.c b/src/drivers/win/zlib/adler32.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/algorithm.txt b/src/drivers/win/zlib/algorithm.txt
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/changelog b/src/drivers/win/zlib/changelog
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/compress.c b/src/drivers/win/zlib/compress.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/crc32.c b/src/drivers/win/zlib/crc32.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/deflate.c b/src/drivers/win/zlib/deflate.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/deflate.h b/src/drivers/win/zlib/deflate.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/descrip.mms b/src/drivers/win/zlib/descrip.mms
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/example.c b/src/drivers/win/zlib/example.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/faq b/src/drivers/win/zlib/faq
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/gzio.c b/src/drivers/win/zlib/gzio.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/infblock.c b/src/drivers/win/zlib/infblock.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/infblock.h b/src/drivers/win/zlib/infblock.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/infcodes.c b/src/drivers/win/zlib/infcodes.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/infcodes.h b/src/drivers/win/zlib/infcodes.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/inffast.c b/src/drivers/win/zlib/inffast.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/inffast.h b/src/drivers/win/zlib/inffast.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/inffixed.h b/src/drivers/win/zlib/inffixed.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/inflate.c b/src/drivers/win/zlib/inflate.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/inftrees.c b/src/drivers/win/zlib/inftrees.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/inftrees.h b/src/drivers/win/zlib/inftrees.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/infutil.c b/src/drivers/win/zlib/infutil.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/infutil.h b/src/drivers/win/zlib/infutil.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/makefile b/src/drivers/win/zlib/makefile
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/maketree.c b/src/drivers/win/zlib/maketree.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/readme b/src/drivers/win/zlib/readme
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/trees.c b/src/drivers/win/zlib/trees.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/trees.h b/src/drivers/win/zlib/trees.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/uncompr.c b/src/drivers/win/zlib/uncompr.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/unzip.c b/src/drivers/win/zlib/unzip.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/unzip.h b/src/drivers/win/zlib/unzip.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/zconf.h b/src/drivers/win/zlib/zconf.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/zlib.h b/src/drivers/win/zlib/zlib.h
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/zutil.c b/src/drivers/win/zlib/zutil.c
+old mode 100644
+new mode 100755
+diff --git a/src/drivers/win/zlib/zutil.h b/src/drivers/win/zlib/zutil.h
+old mode 100644
+new mode 100755
+diff --git a/src/emufile.cpp b/src/emufile.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/emufile.h b/src/emufile.h
+old mode 100644
+new mode 100755
+diff --git a/src/emufile_types.h b/src/emufile_types.h
+old mode 100644
+new mode 100755
+diff --git a/src/fceu.cpp b/src/fceu.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/fceu.h b/src/fceu.h
+old mode 100644
+new mode 100755
+diff --git a/src/fceulua.h b/src/fceulua.h
+old mode 100644
+new mode 100755
+diff --git a/src/fcoeffs.h b/src/fcoeffs.h
+old mode 100644
+new mode 100755
+diff --git a/src/fds.cpp b/src/fds.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/fds.h b/src/fds.h
+old mode 100644
+new mode 100755
+diff --git a/src/file.cpp b/src/file.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/file.h b/src/file.h
+old mode 100644
+new mode 100755
+diff --git a/src/filter.cpp b/src/filter.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/filter.h b/src/filter.h
+old mode 100644
+new mode 100755
+diff --git a/src/fir/Makefile b/src/fir/Makefile
+old mode 100644
+new mode 100755
+diff --git a/src/fir/README b/src/fir/README
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c44100ntsc.coef b/src/fir/c44100ntsc.coef
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c44100ntsc.h b/src/fir/c44100ntsc.h
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c44100ntsc.scm b/src/fir/c44100ntsc.scm
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c44100pal.coef b/src/fir/c44100pal.coef
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c44100pal.h b/src/fir/c44100pal.h
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c44100pal.scm b/src/fir/c44100pal.scm
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c48000ntsc.coef b/src/fir/c48000ntsc.coef
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c48000ntsc.h b/src/fir/c48000ntsc.h
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c48000ntsc.scm b/src/fir/c48000ntsc.scm
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c48000pal.coef b/src/fir/c48000pal.coef
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c48000pal.h b/src/fir/c48000pal.h
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c48000pal.scm b/src/fir/c48000pal.scm
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c96000ntsc.coef b/src/fir/c96000ntsc.coef
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c96000ntsc.h b/src/fir/c96000ntsc.h
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c96000ntsc.scm b/src/fir/c96000ntsc.scm
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c96000pal.coef b/src/fir/c96000pal.coef
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c96000pal.h b/src/fir/c96000pal.h
+old mode 100644
+new mode 100755
+diff --git a/src/fir/c96000pal.scm b/src/fir/c96000pal.scm
+old mode 100644
+new mode 100755
+diff --git a/src/fir/toh.c b/src/fir/toh.c
+old mode 100644
+new mode 100755
+diff --git a/src/git.h b/src/git.h
+old mode 100644
+new mode 100755
+diff --git a/src/ines-bad.h b/src/ines-bad.h
+old mode 100644
+new mode 100755
+diff --git a/src/ines-correct.h b/src/ines-correct.h
+old mode 100644
+new mode 100755
 diff --git a/src/ines.cpp b/src/ines.cpp
-index 43f8d93c..f4548b39 100644
+old mode 100644
+new mode 100755
+index 5e46ba1d..8fd03194
 --- a/src/ines.cpp
 +++ b/src/ines.cpp
-@@ -57,8 +57,8 @@ static CartInfo iNESCart;
+@@ -42,6 +42,7 @@
+ #include <cstdio>
+ #include <cstdlib>
+ #include <cstring>
++#include "boards/M666Rlz1.h"
+ 
+ extern SFORMAT FCEUVSUNI_STATEINFO[];
+ 
+@@ -57,8 +58,9 @@ static CartInfo iNESCart;
  
  // Sizes of the PRG and CHR data carried by the loaded image. The ROM and VROM
  // buffers are larger when these are not powers of 2.
@@ -2778,10 +5385,11 @@ index 43f8d93c..f4548b39 100644
 -static uint32 iNESCHRBytes = 0;
 +uint32 iNESPRGBytes = 0;
 +uint32 iNESCHRBytes = 0;
++uint32 iNESVoiceRate = 12000;
  
  uint8 Mirroring = 0;
  uint8 MirroringAs2bits = 0;
-@@ -806,6 +806,7 @@ BMAPPINGLocal bmap[] = {
+@@ -806,6 +808,7 @@ BMAPPINGLocal bmap[] = {
  	{"Impact Soft IM1",		471, Mapper471_Init },
  
  	{"KONAMI QTAi Board",	547, QTAi_Init },
@@ -2789,20 +5397,45 @@ index 43f8d93c..f4548b39 100644
  
  	{"",					0, NULL}
  };
+@@ -819,6 +822,21 @@ int iNESLoad(const char *name, FCEUFILE *fp, int OverwriteVidMode) {
+ 
+ 	if (FCEU_fread(&head, 1, 16, fp) != 16 || memcmp(&head, "NES\x1A", 4))
+ 		return LOADER_INVALID_FORMAT;
++	iNESVoiceRate = 12000;
++	if (M666Rlz1::marked((const uint8_t*)&head, 16)) {
++		if (filesize < M666Rlz1::Payload || filesize > M666Rlz1::FlashBytes - M666Rlz1::Base)
++			return LOADER_INVALID_FORMAT;
++		std::vector<uint8_t> packed(filesize), decoded;
++		memcpy(packed.data(), &head, 16);
++		if (FCEU_fread(packed.data() + 16, 1, filesize - 16, fp) != filesize - 16 ||
++		    !M666Rlz1::unpack(packed.data(), filesize, decoded, iNESVoiceRate)) {
++			FCEU_PrintError("Invalid RC666 RLZ1 cartridge image");
++			return LOADER_INVALID_FORMAT;
++		}
++		fp->SetStream(new EMUFILE_MEMORY(decoded.data(), decoded.size()));
++		filesize = decoded.size();
++		FCEU_fread(&head, 1, 16, fp);
++	}
+ 	// Remove header size from filesize
+ 	filesize -= 16;
+ 
 diff --git a/src/ines.h b/src/ines.h
-index c64f44aa..49bed4c6 100644
+old mode 100644
+new mode 100755
+index 472254e1..a4d3cacc
 --- a/src/ines.h
 +++ b/src/ines.h
-@@ -45,6 +45,8 @@ extern uint8 *VROM;
+@@ -45,6 +45,9 @@ extern uint8 *VROM;
  extern uint8 *MiscROM;
  extern uint32 VROM_size;
  extern uint32 ROM_size;
 +extern uint32 iNESPRGBytes;
 +extern uint32 iNESCHRBytes;
++extern uint32 iNESVoiceRate;
  extern uint32 MiscROM_size;
  extern uint8 *ExtraNTARAM;
  extern uint8 **VPageR;
-@@ -283,6 +285,7 @@ void Mapper406_Init(CartInfo *);
+@@ -283,6 +286,7 @@ void Mapper406_Init(CartInfo *);
  void Mapper413_Init(CartInfo *);
  void Mapper451_Init(CartInfo *);
  void Mapper471_Init(CartInfo *);
@@ -2811,7 +5444,9 @@ index c64f44aa..49bed4c6 100644
  void INX_007T_Init(CartInfo* info);
  void GN45_Init(CartInfo *info); /* previously mapper 205 */
 diff --git a/src/input.cpp b/src/input.cpp
-index 41ce268a..55431a78 100644
+old mode 100644
+new mode 100755
+index e2cac89d..fd10abc4
 --- a/src/input.cpp
 +++ b/src/input.cpp
 @@ -350,13 +350,13 @@ static void UpdateSNES(int w, void *data, int arg)
@@ -2832,8 +5467,325 @@ index 41ce268a..55431a78 100644
  	}
  
  }
+diff --git a/src/input.h b/src/input.h
+old mode 100644
+new mode 100755
+diff --git a/src/input/arkanoid.cpp b/src/input/arkanoid.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/bworld.cpp b/src/input/bworld.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/cursor.cpp b/src/input/cursor.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/fkb.cpp b/src/input/fkb.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/fkb.h b/src/input/fkb.h
+old mode 100644
+new mode 100755
+diff --git a/src/input/fns.cpp b/src/input/fns.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/ftrainer.cpp b/src/input/ftrainer.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/hypershot.cpp b/src/input/hypershot.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/lcdcompzapper.cpp b/src/input/lcdcompzapper.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/mahjong.cpp b/src/input/mahjong.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/mouse.cpp b/src/input/mouse.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/oekakids.cpp b/src/input/oekakids.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/pec586kb.cpp b/src/input/pec586kb.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/powerpad.cpp b/src/input/powerpad.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/quiz.cpp b/src/input/quiz.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/shadow.cpp b/src/input/shadow.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/share.h b/src/input/share.h
+old mode 100644
+new mode 100755
+diff --git a/src/input/snesmouse.cpp b/src/input/snesmouse.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/suborkb.cpp b/src/input/suborkb.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/suborkb.h b/src/input/suborkb.h
+old mode 100644
+new mode 100755
+diff --git a/src/input/toprider.cpp b/src/input/toprider.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/virtualboy.cpp b/src/input/virtualboy.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/zapper.cpp b/src/input/zapper.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/input/zapper.h b/src/input/zapper.h
+old mode 100644
+new mode 100755
+diff --git a/src/ld65dbg.cpp b/src/ld65dbg.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/ld65dbg.h b/src/ld65dbg.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua-engine.cpp b/src/lua-engine.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/lua/COPYRIGHT b/src/lua/COPYRIGHT
+old mode 100644
+new mode 100755
+diff --git a/src/lua/HISTORY b/src/lua/HISTORY
+old mode 100644
+new mode 100755
+diff --git a/src/lua/README b/src/lua/README
+old mode 100644
+new mode 100755
+diff --git a/src/lua/lua.vcproj b/src/lua/lua.vcproj
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/Makefile b/src/lua/src/Makefile
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lapi.c b/src/lua/src/lapi.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lapi.h b/src/lua/src/lapi.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lauxlib.c b/src/lua/src/lauxlib.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lauxlib.h b/src/lua/src/lauxlib.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lbaselib.c b/src/lua/src/lbaselib.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lcode.c b/src/lua/src/lcode.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lcode.h b/src/lua/src/lcode.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/ldblib.c b/src/lua/src/ldblib.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/ldebug.c b/src/lua/src/ldebug.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/ldebug.h b/src/lua/src/ldebug.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/ldo.c b/src/lua/src/ldo.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/ldo.h b/src/lua/src/ldo.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/ldump.c b/src/lua/src/ldump.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lfunc.c b/src/lua/src/lfunc.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lfunc.h b/src/lua/src/lfunc.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lgc.c b/src/lua/src/lgc.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lgc.h b/src/lua/src/lgc.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/linit.c b/src/lua/src/linit.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/liolib.c b/src/lua/src/liolib.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/llex.c b/src/lua/src/llex.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/llex.h b/src/lua/src/llex.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/llimits.h b/src/lua/src/llimits.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lmathlib.c b/src/lua/src/lmathlib.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lmem.c b/src/lua/src/lmem.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lmem.h b/src/lua/src/lmem.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/loadlib.c b/src/lua/src/loadlib.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lobject.c b/src/lua/src/lobject.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lobject.h b/src/lua/src/lobject.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lopcodes.c b/src/lua/src/lopcodes.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lopcodes.h b/src/lua/src/lopcodes.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/loslib.c b/src/lua/src/loslib.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lparser.c b/src/lua/src/lparser.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lparser.h b/src/lua/src/lparser.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lstate.c b/src/lua/src/lstate.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lstate.h b/src/lua/src/lstate.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lstring.c b/src/lua/src/lstring.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lstring.h b/src/lua/src/lstring.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lstrlib.c b/src/lua/src/lstrlib.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/ltable.c b/src/lua/src/ltable.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/ltable.h b/src/lua/src/ltable.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/ltablib.c b/src/lua/src/ltablib.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/ltm.c b/src/lua/src/ltm.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/ltm.h b/src/lua/src/ltm.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lua.c b/src/lua/src/lua.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lua.h b/src/lua/src/lua.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/luac.c b/src/lua/src/luac.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/luaconf.h b/src/lua/src/luaconf.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lualib.h b/src/lua/src/lualib.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lundump.c b/src/lua/src/lundump.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lundump.h b/src/lua/src/lundump.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lvm.c b/src/lua/src/lvm.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lvm.h b/src/lua/src/lvm.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lzio.c b/src/lua/src/lzio.c
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/lzio.h b/src/lua/src/lzio.h
+old mode 100644
+new mode 100755
+diff --git a/src/lua/src/print.c b/src/lua/src/print.c
+old mode 100644
+new mode 100755
+diff --git a/src/movie.cpp b/src/movie.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/movie.h b/src/movie.h
+old mode 100644
+new mode 100755
+diff --git a/src/netplay.cpp b/src/netplay.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/netplay.h b/src/netplay.h
+old mode 100644
+new mode 100755
+diff --git a/src/nsf.cpp b/src/nsf.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/nsf.h b/src/nsf.h
+old mode 100644
+new mode 100755
+diff --git a/src/oldmovie.cpp b/src/oldmovie.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/oldmovie.h b/src/oldmovie.h
+old mode 100644
+new mode 100755
+diff --git a/src/ops.inc b/src/ops.inc
+old mode 100644
+new mode 100755
+diff --git a/src/palette.cpp b/src/palette.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/palette.h b/src/palette.h
+old mode 100644
+new mode 100755
+diff --git a/src/palettes/conv.cpp b/src/palettes/conv.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/palettes/palettes.h b/src/palettes/palettes.h
+old mode 100644
+new mode 100755
+diff --git a/src/palettes/rp2c04001.h b/src/palettes/rp2c04001.h
+old mode 100644
+new mode 100755
+diff --git a/src/palettes/rp2c04002.h b/src/palettes/rp2c04002.h
+old mode 100644
+new mode 100755
+diff --git a/src/palettes/rp2c04003.h b/src/palettes/rp2c04003.h
+old mode 100644
+new mode 100755
+diff --git a/src/palettes/rp2c05004.h b/src/palettes/rp2c05004.h
+old mode 100644
+new mode 100755
 diff --git a/src/ppu.cpp b/src/ppu.cpp
-index ce84a9df..6dcaa125 100644
+old mode 100644
+new mode 100755
+index 9233c2d3..e964789f
 --- a/src/ppu.cpp
 +++ b/src/ppu.cpp
 @@ -347,6 +347,8 @@ int QTAIHack = 0;
@@ -3000,7 +5952,9 @@ index ce84a9df..6dcaa125 100644
  			//I'm unclear of the reason why this particular access to memory is made.
  			//The nametable address that is accessed 2 times in a row here, is also the
 diff --git a/src/ppu.h b/src/ppu.h
-index 4555264d..a48ed8c5 100644
+old mode 100644
+new mode 100755
+index 98dedefd..ada5b3c8
 --- a/src/ppu.h
 +++ b/src/ppu.h
 @@ -52,3 +52,10 @@ extern PPUPHASE ppuphase;
@@ -3015,199 +5969,15 @@ index 4555264d..a48ed8c5 100644
 +int  M666_GetIrqDotForScanline(int sl);
 +void M666_FireIrq(void);
 diff --git a/src/pputile.inc b/src/pputile.inc
-index af4299b5..3f06a714 100644
+old mode 100644
+new mode 100755
+index a05851d8..3f06a714
 --- a/src/pputile.inc
 +++ b/src/pputile.inc
-@@ -1,147 +1,159 @@
--uint8 *C;
--uint8 cc;
--uint32 vadr;
--#ifdef PPU_VRC5FETCH
--uint8 tmpd;
--#endif
--
--#ifndef PPUT_MMC5SP
--	FCEU_MAYBE_UNUSED uint8 zz;
--#else
--	uint8 xs, ys;
--	xs = X1;
--	ys = ((scanline >> 3) + MMC5HackSPScroll) & 0x1F;
--	if (ys >= 0x1E) ys -= 0x1E;
--#endif
--
--if (X1 >= 2) {
--	uint8 *S = PALRAM;
--	uint32 pixdata;
--
--	pixdata = ppulut1[(pshift[0] >> (8 - XOffset)) & 0xFF] | ppulut2[(pshift[1] >> (8 - XOffset)) & 0xFF];
--
--	pixdata |= ppulut3[XOffset | (atlatch << 3)];
--
--	P[0] = S[pixdata & 0xF];
--	pixdata >>= 4;
--	P[1] = S[pixdata & 0xF];
--	pixdata >>= 4;
--	P[2] = S[pixdata & 0xF];
--	pixdata >>= 4;
--	P[3] = S[pixdata & 0xF];
--	pixdata >>= 4;
--	P[4] = S[pixdata & 0xF];
--	pixdata >>= 4;
--	P[5] = S[pixdata & 0xF];
--	pixdata >>= 4;
--	P[6] = S[pixdata & 0xF];
--	pixdata >>= 4;
--	P[7] = S[pixdata & 0xF];
--	P += 8;
--}
--
--#ifdef PPUT_MMC5SP
--	vadr = (MMC5HackExNTARAMPtr[xs | (ys << 5)] << 4) + (vofs & 7);
--#else
--	zz = RefreshAddr & 0x1F;
--	C = vnapage[(RefreshAddr >> 10) & 3];
--#ifdef PPU_VRC5FETCH
--	tmpd = QTAINTRAM[((((RefreshAddr >> 10) & 3) >> ((qtaintramreg >> 1)) & 1) << 10) | (RefreshAddr & 0x3FF)];
--	vofs = ((tmpd & 0x3F) << 12) | ((RefreshAddr >> 12) & 7);	// recalculate VROM offset 
--#endif
--	vadr = (C[RefreshAddr & 0x3ff] << 4) + vofs;				// Fetch name table byte.
--#endif
--
--#ifdef PPUT_HOOK
--	PPU_hook(0x2000 | (RefreshAddr & 0xfff));
--#endif
--
--#ifdef PPUT_MMC5SP
--	cc = MMC5HackExNTARAMPtr[0x3c0 + (xs >> 2) + ((ys & 0x1C) << 1)];
--	cc = ((cc >> ((xs & 2) + ((ys & 0x2) << 1))) & 3);
--#else
--	#ifdef PPUT_MMC5CHR1
--		cc = (MMC5HackExNTARAMPtr[RefreshAddr & 0x3ff] & 0xC0) >> 6;
--	#else
--		cc = C[0x3c0 + (zz >> 2) + ((RefreshAddr & 0x380) >> 4)];	// Fetch attribute table byte.
--		cc = ((cc >> ((zz & 2) + ((RefreshAddr & 0x40) >> 4))) & 3);
--	#endif
--#endif
--
--atlatch >>= 2;
--atlatch |= cc << 2;
--
--pshift[0] <<= 8;
--pshift[1] <<= 8;
--
--#ifdef PPUT_MMC5SP
--	C = MMC5HackVROMPTR + vadr;
--	C += ((MMC5HackSPPage & 0x3f & MMC5HackVROMMask) << 12);
--#else
--	#ifdef PPUT_MMC5CHR1
--		C = MMC5HackVROMPTR;
--		C += (((MMC5HackExNTARAMPtr[RefreshAddr & 0x3ff]) & 0x3f & MMC5HackVROMMask) << 12) + (vadr & 0xfff);
--		C += (MMC50x5130 & 0x3) << 18; //11-jun-2009 for kuja_killer
--	#elif defined(PPUT_MMC5)
--		C = MMC5BGVRAMADR(vadr);
--	#else
--
--	#ifdef PPU_VRC5FETCH
--	if(tmpd & 0x40) {
--		if (CHRsize[0] == (128 * 1024)) {
--			// NOTE: address 128K CHR-ROM using offsets into 256K CHR-ROM data
--			// https://www.nesdev.org/wiki/NES_2.0_Mapper_547#Kanji_ROM_layout
--			vadr = ((vadr & 0x00007) << 1) | ((vadr & 0x00010) >> 4) | ((vadr & 0x3FFE0) >> 1);
--		}
--		C = CHRptr[0] + vadr;
--	} else
--		C = VRAMADR(vadr);
--	#else
--		C = VRAMADR(vadr);
--#endif
--
--	#endif
--#endif
--
--#ifdef PPUT_HOOK
--	PPU_hook(vadr);
--#endif
--
--#ifdef PPU_BGFETCH
--	if (RefreshAddr & 1) {
--		if(ScreenON)
--			RENDER_LOGP(C + 8);
--		pshift[0] |= C[8];
--		pshift[1] |= C[8];
--	} else {
--		if(ScreenON)
--			RENDER_LOGP(C);
--		pshift[0] |= C[0];
--		pshift[1] |= C[0];
--	}
--#else
--	#ifdef PPU_VRC5FETCH
--	pshift[0] |= C[0];
--	if(tmpd & 0x40)
--		pshift[1] |= (tmpd & 0x80) ? 0xFF : 0x00;
--	else
--		pshift[1] |= C[8];
--	#else
--	if(ScreenON)
--		RENDER_LOGP(C);
--	pshift[0] |= C[0];
--	if(ScreenON)
--		RENDER_LOGP(C + 8);
--	pshift[1] |= C[8];
--	#endif
--#endif
--
--if ((RefreshAddr & 0x1f) == 0x1f)
--	RefreshAddr ^= 0x41F;
--else
--	RefreshAddr++;
--
--#ifdef PPUT_HOOK
--	PPU_hook(0x2000 | (RefreshAddr & 0xfff));
--#endif
--
-+uint8 *C;
-+uint8 cc;
-+uint32 vadr;
-+#ifdef PPU_VRC5FETCH
-+uint8 tmpd;
-+#endif
-+
-+#ifndef PPUT_MMC5SP
-+	FCEU_MAYBE_UNUSED uint8 zz;
-+#else
-+	uint8 xs, ys;
-+	xs = X1;
-+	ys = ((scanline >> 3) + MMC5HackSPScroll) & 0x1F;
-+	if (ys >= 0x1E) ys -= 0x1E;
-+#endif
-+
-+if (X1 >= 2) {
-+	uint8 *S = PALRAM;
-+	uint32 pixdata;
-+
-+	pixdata = ppulut1[(pshift[0] >> (8 - XOffset)) & 0xFF] | ppulut2[(pshift[1] >> (8 - XOffset)) & 0xFF];
-+
-+	pixdata |= ppulut3[XOffset | (atlatch << 3)];
-+
-+	P[0] = S[pixdata & 0xF];
-+	pixdata >>= 4;
-+	P[1] = S[pixdata & 0xF];
-+	pixdata >>= 4;
-+	P[2] = S[pixdata & 0xF];
-+	pixdata >>= 4;
-+	P[3] = S[pixdata & 0xF];
-+	pixdata >>= 4;
-+	P[4] = S[pixdata & 0xF];
-+	pixdata >>= 4;
-+	P[5] = S[pixdata & 0xF];
-+	pixdata >>= 4;
-+	P[6] = S[pixdata & 0xF];
-+	pixdata >>= 4;
-+	P[7] = S[pixdata & 0xF];
-+	P += 8;
-+}
-+
+@@ -40,6 +40,18 @@ if (X1 >= 2) {
+ 	P += 8;
+ }
+ 
 +#ifdef PPUT_M666
 +{
 +	uint8 m666_p0, m666_p1;
@@ -3220,113 +5990,227 @@ index af4299b5..3f06a714 100644
 +	pshift[1] |= m666_p1;
 +}
 +#else
-+#ifdef PPUT_MMC5SP
-+	vadr = (MMC5HackExNTARAMPtr[xs | (ys << 5)] << 4) + (vofs & 7);
-+#else
-+	zz = RefreshAddr & 0x1F;
-+	C = vnapage[(RefreshAddr >> 10) & 3];
-+#ifdef PPU_VRC5FETCH
-+	tmpd = QTAINTRAM[((((RefreshAddr >> 10) & 3) >> ((qtaintramreg >> 1)) & 1) << 10) | (RefreshAddr & 0x3FF)];
-+	vofs = ((tmpd & 0x3F) << 12) | ((RefreshAddr >> 12) & 7);	// recalculate VROM offset 
+ #ifdef PPUT_MMC5SP
+ 	vadr = (MMC5HackExNTARAMPtr[xs | (ys << 5)] << 4) + (vofs & 7);
+ #else
+@@ -135,6 +147,7 @@ pshift[1] <<= 8;
+ 	pshift[1] |= C[8];
+ 	#endif
+ #endif
 +#endif
-+	vadr = (C[RefreshAddr & 0x3ff] << 4) + vofs;				// Fetch name table byte.
-+#endif
-+
-+#ifdef PPUT_HOOK
-+	PPU_hook(0x2000 | (RefreshAddr & 0xfff));
-+#endif
-+
-+#ifdef PPUT_MMC5SP
-+	cc = MMC5HackExNTARAMPtr[0x3c0 + (xs >> 2) + ((ys & 0x1C) << 1)];
-+	cc = ((cc >> ((xs & 2) + ((ys & 0x2) << 1))) & 3);
-+#else
-+	#ifdef PPUT_MMC5CHR1
-+		cc = (MMC5HackExNTARAMPtr[RefreshAddr & 0x3ff] & 0xC0) >> 6;
-+	#else
-+		cc = C[0x3c0 + (zz >> 2) + ((RefreshAddr & 0x380) >> 4)];	// Fetch attribute table byte.
-+		cc = ((cc >> ((zz & 2) + ((RefreshAddr & 0x40) >> 4))) & 3);
-+	#endif
-+#endif
-+
-+atlatch >>= 2;
-+atlatch |= cc << 2;
-+
-+pshift[0] <<= 8;
-+pshift[1] <<= 8;
-+
-+#ifdef PPUT_MMC5SP
-+	C = MMC5HackVROMPTR + vadr;
-+	C += ((MMC5HackSPPage & 0x3f & MMC5HackVROMMask) << 12);
-+#else
-+	#ifdef PPUT_MMC5CHR1
-+		C = MMC5HackVROMPTR;
-+		C += (((MMC5HackExNTARAMPtr[RefreshAddr & 0x3ff]) & 0x3f & MMC5HackVROMMask) << 12) + (vadr & 0xfff);
-+		C += (MMC50x5130 & 0x3) << 18; //11-jun-2009 for kuja_killer
-+	#elif defined(PPUT_MMC5)
-+		C = MMC5BGVRAMADR(vadr);
-+	#else
-+
-+	#ifdef PPU_VRC5FETCH
-+	if(tmpd & 0x40) {
-+		if (CHRsize[0] == (128 * 1024)) {
-+			// NOTE: address 128K CHR-ROM using offsets into 256K CHR-ROM data
-+			// https://www.nesdev.org/wiki/NES_2.0_Mapper_547#Kanji_ROM_layout
-+			vadr = ((vadr & 0x00007) << 1) | ((vadr & 0x00010) >> 4) | ((vadr & 0x3FFE0) >> 1);
-+		}
-+		C = CHRptr[0] + vadr;
-+	} else
-+		C = VRAMADR(vadr);
-+	#else
-+		C = VRAMADR(vadr);
-+#endif
-+
-+	#endif
-+#endif
-+
-+#ifdef PPUT_HOOK
-+	PPU_hook(vadr);
-+#endif
-+
-+#ifdef PPU_BGFETCH
-+	if (RefreshAddr & 1) {
-+		if(ScreenON)
-+			RENDER_LOGP(C + 8);
-+		pshift[0] |= C[8];
-+		pshift[1] |= C[8];
-+	} else {
-+		if(ScreenON)
-+			RENDER_LOGP(C);
-+		pshift[0] |= C[0];
-+		pshift[1] |= C[0];
-+	}
-+#else
-+	#ifdef PPU_VRC5FETCH
-+	pshift[0] |= C[0];
-+	if(tmpd & 0x40)
-+		pshift[1] |= (tmpd & 0x80) ? 0xFF : 0x00;
-+	else
-+		pshift[1] |= C[8];
-+	#else
-+	if(ScreenON)
-+		RENDER_LOGP(C);
-+	pshift[0] |= C[0];
-+	if(ScreenON)
-+		RENDER_LOGP(C + 8);
-+	pshift[1] |= C[8];
-+	#endif
-+#endif
-+#endif
-+
-+if ((RefreshAddr & 0x1f) == 0x1f)
-+	RefreshAddr ^= 0x41F;
-+else
-+	RefreshAddr++;
-+
-+#ifdef PPUT_HOOK
-+	PPU_hook(0x2000 | (RefreshAddr & 0xfff));
-+#endif
+ 
+ if ((RefreshAddr & 0x1f) == 0x1f)
+ 	RefreshAddr ^= 0x41F;
+@@ -144,4 +157,3 @@ else
+ #ifdef PPUT_HOOK
+ 	PPU_hook(0x2000 | (RefreshAddr & 0xfff));
+ #endif
+-
+diff --git a/src/profiler.cpp b/src/profiler.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/profiler.h b/src/profiler.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/LICENSE b/src/rcheevos/LICENSE
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_api_editor.h b/src/rcheevos/include/rc_api_editor.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_api_info.h b/src/rcheevos/include/rc_api_info.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_api_request.h b/src/rcheevos/include/rc_api_request.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_api_runtime.h b/src/rcheevos/include/rc_api_runtime.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_api_user.h b/src/rcheevos/include/rc_api_user.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_client.h b/src/rcheevos/include/rc_client.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_client_raintegration.h b/src/rcheevos/include/rc_client_raintegration.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_consoles.h b/src/rcheevos/include/rc_consoles.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_error.h b/src/rcheevos/include/rc_error.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_export.h b/src/rcheevos/include/rc_export.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_hash.h b/src/rcheevos/include/rc_hash.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_runtime.h b/src/rcheevos/include/rc_runtime.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_runtime_types.h b/src/rcheevos/include/rc_runtime_types.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rc_util.h b/src/rcheevos/include/rc_util.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/include/rcheevos.h b/src/rcheevos/include/rcheevos.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rapi/rc_api_common.c b/src/rcheevos/src/rapi/rc_api_common.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rapi/rc_api_common.h b/src/rcheevos/src/rapi/rc_api_common.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rapi/rc_api_editor.c b/src/rcheevos/src/rapi/rc_api_editor.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rapi/rc_api_info.c b/src/rcheevos/src/rapi/rc_api_info.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rapi/rc_api_runtime.c b/src/rcheevos/src/rapi/rc_api_runtime.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rapi/rc_api_user.c b/src/rcheevos/src/rapi/rc_api_user.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_client.c b/src/rcheevos/src/rc_client.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_client_external.c b/src/rcheevos/src/rc_client_external.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_client_external.h b/src/rcheevos/src/rc_client_external.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_client_external_versions.h b/src/rcheevos/src/rc_client_external_versions.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_client_internal.h b/src/rcheevos/src/rc_client_internal.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_client_raintegration.c b/src/rcheevos/src/rc_client_raintegration.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_client_raintegration_internal.h b/src/rcheevos/src/rc_client_raintegration_internal.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_client_types.natvis b/src/rcheevos/src/rc_client_types.natvis
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_compat.c b/src/rcheevos/src/rc_compat.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_compat.h b/src/rcheevos/src/rc_compat.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_libretro.c b/src/rcheevos/src/rc_libretro.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_libretro.h b/src/rcheevos/src/rc_libretro.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_util.c b/src/rcheevos/src/rc_util.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_version.c b/src/rcheevos/src/rc_version.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rc_version.h b/src/rcheevos/src/rc_version.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/alloc.c b/src/rcheevos/src/rcheevos/alloc.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/condition.c b/src/rcheevos/src/rcheevos/condition.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/condset.c b/src/rcheevos/src/rcheevos/condset.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/consoleinfo.c b/src/rcheevos/src/rcheevos/consoleinfo.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/format.c b/src/rcheevos/src/rcheevos/format.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/lboard.c b/src/rcheevos/src/rcheevos/lboard.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/memref.c b/src/rcheevos/src/rcheevos/memref.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/operand.c b/src/rcheevos/src/rcheevos/operand.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/rc_internal.h b/src/rcheevos/src/rcheevos/rc_internal.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/rc_runtime_types.natvis b/src/rcheevos/src/rcheevos/rc_runtime_types.natvis
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/rc_validate.c b/src/rcheevos/src/rcheevos/rc_validate.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/rc_validate.h b/src/rcheevos/src/rcheevos/rc_validate.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/richpresence.c b/src/rcheevos/src/rcheevos/richpresence.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/runtime.c b/src/rcheevos/src/rcheevos/runtime.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/runtime_progress.c b/src/rcheevos/src/rcheevos/runtime_progress.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/trigger.c b/src/rcheevos/src/rcheevos/trigger.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rcheevos/value.c b/src/rcheevos/src/rcheevos/value.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rhash/aes.c b/src/rcheevos/src/rhash/aes.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rhash/aes.h b/src/rcheevos/src/rhash/aes.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rhash/cdreader.c b/src/rcheevos/src/rhash/cdreader.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rhash/hash.c b/src/rcheevos/src/rhash/hash.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rhash/hash_disc.c b/src/rcheevos/src/rhash/hash_disc.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rhash/hash_encrypted.c b/src/rcheevos/src/rhash/hash_encrypted.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rhash/hash_rom.c b/src/rcheevos/src/rhash/hash_rom.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rhash/hash_zip.c b/src/rcheevos/src/rhash/hash_zip.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rhash/md5.c b/src/rcheevos/src/rhash/md5.c
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rhash/md5.h b/src/rcheevos/src/rhash/md5.h
+old mode 100644
+new mode 100755
+diff --git a/src/rcheevos/src/rhash/rc_hash_internal.h b/src/rcheevos/src/rhash/rc_hash_internal.h
+old mode 100644
+new mode 100755
 diff --git a/src/sound.cpp b/src/sound.cpp
-index 040132b0..86a74bb9 100644
+old mode 100644
+new mode 100755
+index f8862236..ef9c6cc5
 --- a/src/sound.cpp
 +++ b/src/sound.cpp
 @@ -51,6 +51,7 @@ static int32 wlcount[4]={0,0,0,0};	// Wave length counters.
@@ -3383,7 +6267,9 @@ index 040132b0..86a74bb9 100644
  
     memmove(WaveHi,WaveHi+SOUNDTS-left,left*sizeof(uint32));
 diff --git a/src/sound.h b/src/sound.h
-index bdbd315e..149e30fb 100644
+old mode 100644
+new mode 100755
+index c042174d..642cfe83
 --- a/src/sound.h
 +++ b/src/sound.h
 @@ -36,6 +36,8 @@ typedef struct {
@@ -3395,8 +6281,82 @@ index bdbd315e..149e30fb 100644
  } EXPSOUND;
  
  extern EXPSOUND GameExpSound;
+diff --git a/src/state.cpp b/src/state.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/state.h b/src/state.h
+old mode 100644
+new mode 100755
+diff --git a/src/types-des.h b/src/types-des.h
+old mode 100644
+new mode 100755
+diff --git a/src/types.h b/src/types.h
+old mode 100644
+new mode 100755
+diff --git a/src/unif.cpp b/src/unif.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/unif.h b/src/unif.h
+old mode 100644
+new mode 100755
+diff --git a/src/utils/ConvertUTF.c b/src/utils/ConvertUTF.c
+old mode 100644
+new mode 100755
+diff --git a/src/utils/ConvertUTF.h b/src/utils/ConvertUTF.h
+old mode 100644
+new mode 100755
+diff --git a/src/utils/StringBuilder.h b/src/utils/StringBuilder.h
+old mode 100644
+new mode 100755
+diff --git a/src/utils/StringUtils.h b/src/utils/StringUtils.h
+old mode 100644
+new mode 100755
+diff --git a/src/utils/backward.cpp b/src/utils/backward.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/utils/backward.hpp b/src/utils/backward.hpp
+old mode 100644
+new mode 100755
+diff --git a/src/utils/crc32.cpp b/src/utils/crc32.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/utils/crc32.h b/src/utils/crc32.h
+old mode 100644
+new mode 100755
+diff --git a/src/utils/endian.cpp b/src/utils/endian.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/utils/endian.h b/src/utils/endian.h
+old mode 100644
+new mode 100755
+diff --git a/src/utils/general.cpp b/src/utils/general.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/utils/general.h b/src/utils/general.h
+old mode 100644
+new mode 100755
+diff --git a/src/utils/guid.cpp b/src/utils/guid.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/utils/guid.h b/src/utils/guid.h
+old mode 100644
+new mode 100755
+diff --git a/src/utils/ioapi.cpp b/src/utils/ioapi.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/utils/ioapi.h b/src/utils/ioapi.h
+old mode 100644
+new mode 100755
+diff --git a/src/utils/md5.cpp b/src/utils/md5.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/utils/md5.h b/src/utils/md5.h
+old mode 100644
+new mode 100755
 diff --git a/src/utils/memory.cpp b/src/utils/memory.cpp
-index f7e22c4d..b4197725 100644
+old mode 100644
+new mode 100755
+index f1d11cc4..c756f21a
 --- a/src/utils/memory.cpp
 +++ b/src/utils/memory.cpp
 @@ -23,6 +23,7 @@
@@ -3415,7 +6375,7 @@ index f7e22c4d..b4197725 100644
 +	#ifdef _WIN32
  	void *ret = _aligned_malloc(size,alignment);
  	#else
-+#ifdef __ANDROID__
++#if defined(__ANDROID__) || defined(__PS3__)
 +	void *ret = memalign(alignment,size);
 +#else
  	void *ret = aligned_alloc(alignment,size);
@@ -3432,8 +6392,31 @@ index f7e22c4d..b4197725 100644
  	_aligned_free(ptr);
  	#else
  	free(ptr);
+diff --git a/src/utils/memory.h b/src/utils/memory.h
+old mode 100644
+new mode 100755
+diff --git a/src/utils/mutex.cpp b/src/utils/mutex.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/utils/mutex.h b/src/utils/mutex.h
+old mode 100644
+new mode 100755
+index 677550b7..65887f67
+--- a/src/utils/mutex.h
++++ b/src/utils/mutex.h
+@@ -39,6 +39,8 @@ namespace FCEU
+ 		#else
+ 			QMutex *mtx;
+ 		#endif
++	#elif defined(__PS3__) // un solo hilo
++			struct { void lock(){} void unlock(){} bool try_lock(){ return true; } } mtx;
+ 	#else
+ 			std::recursive_mutex mtx;
+ 	#endif
 diff --git a/src/utils/timeStamp.cpp b/src/utils/timeStamp.cpp
-index fe494abe..faaf4829 100644
+old mode 100644
+new mode 100755
+index fe494abe..620e3f87
 --- a/src/utils/timeStamp.cpp
 +++ b/src/utils/timeStamp.cpp
 @@ -1,3 +1,6 @@
@@ -3443,8 +6426,58 @@ index fe494abe..faaf4829 100644
  // timeStamp.cpp
  #include <stdio.h>
  
+@@ -66,6 +69,8 @@ void timeStampRecord::readNew(void)
+ 
+ 	#if defined(__linux__) || defined(__APPLE__) || defined(__unix__)
+ 		clock_gettime( CLOCK_REALTIME, &ts );
++	#elif defined(__PS3__)
++		memset(&ts,0,sizeof(ts));
+ 	#else
+ 		QueryPerformanceCounter((LARGE_INTEGER*)&ts);
+ 	#endif
+diff --git a/src/utils/timeStamp.h b/src/utils/timeStamp.h
+old mode 100644
+new mode 100755
+diff --git a/src/utils/unzip.cpp b/src/utils/unzip.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/utils/unzip.h b/src/utils/unzip.h
+old mode 100644
+new mode 100755
+diff --git a/src/utils/valuearray.h b/src/utils/valuearray.h
+old mode 100644
+new mode 100755
+diff --git a/src/utils/xstring.cpp b/src/utils/xstring.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/utils/xstring.h b/src/utils/xstring.h
+old mode 100644
+new mode 100755
+diff --git a/src/version.h b/src/version.h
+old mode 100644
+new mode 100755
+diff --git a/src/video.cpp b/src/video.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/video.h b/src/video.h
+old mode 100644
+new mode 100755
+diff --git a/src/vsuni.cpp b/src/vsuni.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/vsuni.h b/src/vsuni.h
+old mode 100644
+new mode 100755
+diff --git a/src/wave.cpp b/src/wave.cpp
+old mode 100644
+new mode 100755
+diff --git a/src/wave.h b/src/wave.h
+old mode 100644
+new mode 100755
 diff --git a/src/x6502.cpp b/src/x6502.cpp
-index 2358b1d9..6a872e44 100644
+old mode 100644
+new mode 100755
+index d42b6ea1..761ca76b
 --- a/src/x6502.cpp
 +++ b/src/x6502.cpp
 @@ -34,6 +34,8 @@ X6502 X;
@@ -3465,7 +6498,9 @@ index 2358b1d9..6a872e44 100644
   	{
   	        writeMemHook->call(A, V);
 diff --git a/src/x6502.h b/src/x6502.h
-index 779fa6d8..2929c743 100644
+old mode 100644
+new mode 100755
+index 8d1db59b..12114e6d
 --- a/src/x6502.h
 +++ b/src/x6502.h
 @@ -64,6 +64,12 @@ extern int scanline;
@@ -3481,42 +6516,9 @@ index 779fa6d8..2929c743 100644
  #define NTSC_CPU (dendy ? 1773447.467 : 1789772.7272727272727272)
  #define PAL_CPU  1662607.125
  
-diff --git a/vc/vc14_fceux.vcxproj b/vc/vc14_fceux.vcxproj
-index e9ca00d2..d4fc7d72 100644
---- a/vc/vc14_fceux.vcxproj
-+++ b/vc/vc14_fceux.vcxproj
-@@ -516,6 +516,7 @@ xcopy /y /d "$(ProjectDir)\..\src\drivers\win\7z_64.dll" "$(OutDir)"</Command>
-     <ClCompile Include="..\src\boards\vrc2and4.cpp" />
-     <ClCompile Include="..\src\boards\vrc3.cpp" />
-     <ClCompile Include="..\src\boards\vrc6.cpp" />
-+    <ClCompile Include="..\src\boards\mapper666.cpp" />
-     <ClCompile Include="..\src\boards\vrc7.cpp" />
-     <ClCompile Include="..\src\boards\vrc7p.cpp" />
-     <ClCompile Include="..\src\boards\yoko.cpp" />
-@@ -1544,6 +1545,12 @@ xcopy /y /d "$(ProjectDir)\..\src\drivers\win\7z_64.dll" "$(OutDir)"</Command>
-       <Output ItemName="ClCompile" TaskParameter="OutputItemList" />
-     </UNDUPOBJ_TASK>
-   </Target>
-+  <Target Name="CopyLuaRuntime" AfterTargets="Build">
-+    <ItemGroup>
-+      <LuaRuntime Include="$(ProjectDir)..\src\drivers\win\lua\$(Platform)\lua51.dll;$(ProjectDir)..\src\drivers\win\lua\$(Platform)\lua5.1.dll" />
-+    </ItemGroup>
-+    <Copy SourceFiles="@(LuaRuntime)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
-+  </Target>
-   <ProjectExtensions>
-     <VisualStudio>
-       <UserProperties />
-diff --git a/vc/vc14_fceux.vcxproj.filters b/vc/vc14_fceux.vcxproj.filters
-index f72a242e..a87b45d4 100644
---- a/vc/vc14_fceux.vcxproj.filters
-+++ b/vc/vc14_fceux.vcxproj.filters
-@@ -1034,6 +1034,9 @@
-     <ClCompile Include="..\src\boards\vrc6.cpp">
-       <Filter>boards</Filter>
-     </ClCompile>
-+    <ClCompile Include="..\src\boards\mapper666.cpp">
-+      <Filter>boards</Filter>
-+    </ClCompile>
-     <ClCompile Include="..\src\utils\ioapi.cpp">
-       <Filter>utils</Filter>
-     </ClCompile>
+diff --git a/src/x6502abbrev.h b/src/x6502abbrev.h
+old mode 100644
+new mode 100755
+diff --git a/src/x6502struct.h b/src/x6502struct.h
+old mode 100644
+new mode 100755

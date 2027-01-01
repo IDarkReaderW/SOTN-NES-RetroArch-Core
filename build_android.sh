@@ -7,7 +7,7 @@ CXX=${CXX:-$T/$2-clang++}; CC=${CC:-$T/$2-clang}
 if [ ! -d fceux ]; then
   git clone https://github.com/TASEmulators/fceux
   git -C fceux checkout -q 1b130ac
-  git -C fceux apply --whitespace=nowarn "$ROOT/android.patch"
+  ( cd fceux && find src -type f \( -name "*.cpp" -o -name "*.h" -o -name "*.c" -o -name "*.inc" \) -exec sed -i 's/\r$//' {} + && git apply --whitespace=nowarn "$ROOT/android.patch" )
 fi
 cd fceux/src; OUT="$ROOT/out/$1"; mkdir -p "$OUT/obj"; n=0
 for f in $(ls *.cpp | grep -v lua-engine) boards/*.cpp input/*.cpp utils/*.cpp boards/*.c utils/*.c "$ROOT/m666_libretro.cpp"; do
