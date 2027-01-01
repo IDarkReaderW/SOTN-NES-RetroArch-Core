@@ -10,7 +10,7 @@ This is an unofficial core based on FCEUX, with support for the port’s custom 
 |---|---|---|
 | Windows 64-bit | `SOTN-core-Windows-64bit.zip` | ✅ Tested (v1.2) |
 | Windows 32-bit | `SOTN-core-Windows-32bit.zip` | 🧪 v1.2: not yet tested |
-| Android 64-bit (most devices) | `SOTN-core-Android-64bit.zip` | 🧪 v1.2: not yet tested |
+| Android 64-bit (most devices) | `SOTN-core-Android-64bit.zip` | ✅ Tested (v1.2) |
 | Android 32-bit | `SOTN-core-Android-32bit.zip` | 🧪 v1.2: not yet tested |
 | Linux x86_64 | `SOTN-core-Linux-x86_64.zip` | 🧪 v1.2: not yet tested |
 
@@ -28,7 +28,6 @@ This is an unofficial core based on FCEUX, with support for the port’s custom 
 
 - Selectable Mapper 666 revision: 3.3 (default) or 3.4 with background layers
 - Core options grouped into System, Video, Audio and Input
-
 - NES and SNES controller types, with turbo buttons
 - Overscan, aspect ratio and custom palettes (`system/m666.pal`)
 - Overclocking and sprite limit removal
